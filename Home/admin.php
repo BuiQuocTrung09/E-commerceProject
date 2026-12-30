@@ -135,6 +135,7 @@ dialog{border:none;border-radius:20px;padding:0;max-width:480px;width:92vw}
 dialog::backdrop{background:rgba(28,25,22,.4);backdrop-filter:blur(3px)}
 .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-between"><span class="hidden md:inline">Bảng điều khiển quản trị</span><span>Chợ Gia Dụng · Admin</span><a href="shop.php" class="hidden md:inline hover:text-white/70">Xem cửa hàng →</a></div></div>
@@ -149,9 +150,15 @@ dialog::backdrop{background:rgba(28,25,22,.4);backdrop-filter:blur(3px)}
   </div>
 </header>
 
-<div class="max-w-[1280px] mx-auto px-4 py-6">
-  <h1 class="serif text-[30px] md:text-[36px] leading-none">Bảng điều khiển</h1>
-  <p class="text-sm text-[var(--muted)] mt-2">Người dùng, đơn hàng và hoạt động của cửa hàng — gói gọn trong một trang.</p>
+<section class="page-hero" style="background-image:url('assets/img/shop-hero.jpg')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-10 pb-10 md:pt-14 md:pb-14">
+    <div class="eyebrow on-image">Khu vực quản trị</div>
+    <h1 class="serif text-[40px] md:text-[62px] leading-[.94] mt-3 text-[#f7f2e9] rise">Bảng điều khiển</h1>
+    <p class="text-sm text-white/70 mt-3 max-w-[56ch] leading-6">Người dùng, đơn hàng và hoạt động của cửa hàng — gói gọn trong một trang.</p>
+  </div>
+</section>
+
+<div class="max-w-[1280px] mx-auto px-4 pt-8 pb-6">
 
   <?php if($msg): ?><div class="mt-5 bg-[#eef3ea] border border-[#cde0c7] text-[#2e5937] px-4 py-3 rounded-2xl text-sm"><?php echo htmlspecialchars($msg); ?></div><?php endif; ?>
   <?php if($err): ?><div class="mt-5 bg-[#fdf0e8] border border-[#f0d0c0] text-[#7a3a20] px-4 py-3 rounded-2xl text-sm"><?php echo htmlspecialchars($err); ?></div><?php endif; ?>
@@ -261,8 +268,8 @@ dialog::backdrop{background:rgba(28,25,22,.4);backdrop-filter:blur(3px)}
   </div>
 </div>
 
-<footer class="mt-8 border-t border-[var(--line)] bg-[#fdf8f1]">
-  <div class="max-w-[1280px] mx-auto px-4 py-8 text-center text-xs text-[var(--muted)]">© <?php echo date('Y'); ?> Chợ Gia Dụng · Khu vực quản trị</div>
+<footer class="site-footer">
+  <div class="max-w-[1280px] mx-auto px-4 py-10 text-center text-xs text-[var(--muted)]">© <?php echo date('Y'); ?> Chợ Gia Dụng · Khu vực quản trị</div>
 </footer>
 
 <!-- Dialog sửa thông tin user -->
@@ -288,6 +295,7 @@ dialog::backdrop{background:rgba(28,25,22,.4);backdrop-filter:blur(3px)}
   </form>
 </dialog>
 
+<script src="assets/app.js"></script>
 <script>
 function openEdit(u){
   document.getElementById('eId').value=u.id;

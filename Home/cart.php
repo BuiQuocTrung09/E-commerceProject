@@ -92,6 +92,7 @@ body{background:var(--paper);color:var(--ink)}
 .qty-btn{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;font-size:12px}
 .qty-btn:hover{background:var(--paper2)}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-between"><span class="hidden md:inline">Gói giấy kraft — không nilon</span><span>Giỏ hàng · Kiểm tra trước khi nhận</span><a href="shop.php" class="hidden md:inline hover:text-white/70">Tiếp tục chọn đồ →</a></div></div>
@@ -119,19 +120,24 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </header>
 
-<div class="max-w-[1280px] mx-auto px-4 py-4 text-[13px] text-[var(--muted)] flex items-center gap-2">
-  <a href="index.php" class="hover:text-[var(--ink)]">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-[var(--ink)]">Chợ</a><span class="opacity-40">/</span><span class="text-[var(--ink)] font-medium">Giỏ hàng</span>
-  <span class="ml-auto hidden md:inline-flex items-center gap-2 pill px-3 py-1 text-xs"><span class="w-2 h-2 bg-[#2e7d32] rounded-full"></span> Giao 1–3 ngày</span>
-</div>
-
-<div class="max-w-[1280px] mx-auto px-4 pb-12">
-  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-      <h1 class="serif text-[32px] md:text-[40px] leading-none">Giỏ của bạn <span class="text-[15px] font-sans font-normal text-[var(--muted)] tracking-normal">— <?php echo count($items); ?> món</span></h1>
-      <p class="text-sm text-[var(--muted)] mt-2">Kiểm tra kỹ trước khi đặt — tụi mình gói từng món bằng giấy kraft và lót rơm.</p>
+<section class="page-hero" style="background-image:url('assets/img/packing.jpg')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-8 pb-10 md:pb-14">
+    <div class="text-[12px] text-white/60 flex items-center gap-2">
+      <a href="index.php" class="hover:text-white">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-white">Bộ sưu tập</a><span class="opacity-40">/</span><span class="text-white">Giỏ hàng</span>
+      <span class="ml-auto hidden md:inline-flex items-center gap-2 pill px-3 py-1 text-xs"><span class="w-2 h-2 bg-[#7ec28a] rounded-full"></span> Giao 1–3 ngày</span>
     </div>
-    <div class="hidden md:flex items-center gap-2 text-sm"><a href="shop.php" class="btn-ghost px-5 py-2.5">Tiếp tục chọn đồ</a><?php if(!empty($items)): ?><a href="checkout.php" class="btn-terra px-6 py-2.5 font-semibold">Thanh toán →</a><?php endif; ?></div>
+    <div class="flex flex-wrap items-end justify-between gap-5 mt-8 md:mt-12">
+      <div class="rise">
+        <div class="eyebrow on-image">Túi đồ của bạn</div>
+        <h1 class="serif text-[40px] md:text-[62px] leading-[.94] mt-3 text-[#f7f2e9]">Giỏ của bạn <span class="text-[15px] font-sans font-normal text-white/60 tracking-normal">— <?php echo count($items); ?> món</span></h1>
+        <p class="text-sm text-white/70 mt-3 max-w-[56ch] leading-6">Kiểm tra kỹ trước khi đặt — tụi mình gói từng món bằng giấy kraft và lót rơm.</p>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-sm"><a href="shop.php" class="btn-ghost px-6 py-3">Tiếp tục chọn đồ</a><?php if(!empty($items)): ?><a href="checkout.php" class="btn-terra px-7 py-3 font-semibold">Thanh toán →</a><?php endif; ?></div>
+    </div>
   </div>
+</section>
+
+<div class="max-w-[1280px] mx-auto px-4 pt-8 pb-12">
 
   <?php if($promoMsg): ?><div class="mb-4 px-4 py-3 rounded-2xl text-sm border <?php echo $promoCode?'bg-[#eef3ea] border-[#cde0c7] text-[#2e5937]':'bg-[#fdf0e8] border-[#f0d0c0] text-[#7a3a20]'; ?>"><?php echo htmlspecialchars($promoMsg); ?> <?php if($promoCode): ?><a href="cart.php?remove_promo=1" class="underline ml-2">Xóa mã</a><?php endif; ?></div><?php endif; ?>
 
@@ -150,7 +156,7 @@ body{background:var(--paper);color:var(--ink)}
           <?php foreach($items as $it): ?>
           <div class="p-4 md:p-5 flex gap-4">
             <a href="product-details.php?id=<?php echo $it['id']; ?>" class="w-[96px] h-[96px] md:w-[112px] md:h-[112px] bg-[var(--paper2)] border border-[var(--line)] rounded-2xl grid place-items-center shrink-0 overflow-hidden">
-              <?php if(!empty($it['image'])): ?><img src="<?php echo htmlspecialchars($it['image']); ?>" class="w-full h-full object-cover"><?php else: ?><span class="text-3xl">🍶</span><?php endif; ?>
+              <img src="<?php echo htmlspecialchars(!empty($it['image']) ? $it['image'] : 'assets/img/product-placeholder.jpg'); ?>" alt="<?php echo htmlspecialchars($it['name']); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover">
             </a>
             <div class="flex-1 min-w-0">
               <a href="product-details.php?id=<?php echo $it['id']; ?>" class="font-medium leading-tight line-clamp-2 hover:text-[var(--terracotta)]"><?php echo htmlspecialchars($it['name']); ?></a>
@@ -202,7 +208,7 @@ body{background:var(--paper);color:var(--ink)}
         <input type="hidden" name="action" value="apply_promo">
         <label class="text-xs tracking-[.12em] uppercase text-[var(--muted)]">Mã ưu đãi</label>
         <div class="mt-2 flex gap-2">
-          <input type="text" name="promo_code" value="<?php echo htmlspecialchars($promoCode); ?>" placeholder="Nhập SAVE50, WELCOME..." class="flex-1 pill h-[42px] px-4 text-sm outline-none bg-white focus:border-[#d8cabd]">
+          <input type="text" name="promo_code" value="<?php echo htmlspecialchars($promoCode); ?>" placeholder="Nhập SAVE50, WELCOME..." class="flex-1 min-w-0 w-full pill h-[42px] px-4 text-sm outline-none bg-white focus:border-[#d8cabd]">
           <button class="pill h-[42px] px-5 text-sm font-medium bg-[var(--ink)] text-white border-[var(--ink)] hover:bg-black">Áp dụng</button>
         </div>
         <div class="text-xs text-[var(--muted)] mt-2">Thử: <span class="font-medium text-[var(--ink)]">SAVE50</span> · DISCOUNT20 · WELCOME · VIP10</div>
@@ -226,5 +232,14 @@ body{background:var(--paper);color:var(--ink)}
     </div>
   </div>
 </div>
+
+<footer class="site-footer">
+  <div class="max-w-[1280px] mx-auto px-4 py-10 flex flex-col md:flex-row gap-4 items-center justify-between text-xs text-[var(--muted)]">
+    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif font-bold text-base">Chợ Gia Dụng</span></div>
+    <div class="flex gap-5"><a href="index.php">Trang chủ</a><a href="shop.php">Bộ sưu tập</a><a href="term.php">Điều khoản</a></div>
+    <div>© 2026 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
 </body>
 </html>

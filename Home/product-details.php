@@ -57,6 +57,7 @@ body{background:var(--paper);color:var(--ink)}
 .tab-btn.active{color:var(--ink);border-bottom-color:var(--ink)}
 .product-card{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-between"><span class="hidden md:inline">Thủ công · Bền · Sửa được</span><span>Miễn phí vận chuyển đơn từ 500.000đ</span><span class="hidden md:inline">Gói giấy kraft, không nilon</span></div></div>
@@ -66,7 +67,7 @@ body{background:var(--paper);color:var(--ink)}
     <nav class="hidden md:flex items-center gap-6 text-sm ml-6">
       <a href="index.php" class="hover:text-black/60">Trang chủ</a><a href="shop.php" class="hover:text-black/60">Chợ</a><a href="about.php" class="hover:text-black/60">Câu chuyện</a>
     </nav>
-    <div class="hidden md:flex items-center flex-1 max-w-[320px] ml-auto">
+    <div class="hidden xl:flex items-center flex-1 max-w-[320px] ml-auto">
       <div class="pill flex items-center w-full px-1 h-[40px] gap-1"><i class="fa-solid fa-magnifying-glass text-[#9a8e81] ml-3 text-sm"></i><input id="headerSearchInput" placeholder="Tìm..." class="flex-1 bg-transparent outline-none text-[13px] px-2"><button id="headerSearchBtn" class="btn-terra px-4 h-[32px] text-xs font-semibold">Tìm</button></div>
     </div>
     <div class="flex items-center gap-2 ml-auto md:ml-4">
@@ -93,30 +94,35 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </header>
 
-<div class="max-w-[1280px] mx-auto px-4 py-4 text-[13px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
-  <a href="index.php" class="hover:text-[var(--ink)]">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-[var(--ink)]">Chợ</a><span class="opacity-40">/</span><?php if($product['cat_name']): ?><a href="shop.php?cat=<?php echo htmlspecialchars($product['cat_slug']); ?>" class="hover:text-[var(--ink)]"><?php echo htmlspecialchars($product['cat_name']); ?></a><span class="opacity-40">/</span><?php endif; ?><span class="text-[var(--ink)] font-medium truncate"><?php echo htmlspecialchars($product['name']); ?></span>
-</div>
+<section class="page-hero" style="background-image:url('<?php echo htmlspecialchars(!empty($product['image']) ? $product['image'] : 'assets/img/product-placeholder.jpg'); ?>')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-8 pb-12 md:pb-16">
+    <div class="text-[12px] text-white/60 flex items-center gap-2 flex-wrap">
+      <a href="index.php" class="hover:text-white">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-white">Bộ sưu tập</a><span class="opacity-40">/</span><?php if($product['cat_name']): ?><a href="shop.php?cat=<?php echo htmlspecialchars($product['cat_slug']); ?>" class="hover:text-white"><?php echo htmlspecialchars($product['cat_name']); ?></a><span class="opacity-40">/</span><?php endif; ?><span class="text-white truncate"><?php echo htmlspecialchars($product['name']); ?></span>
+    </div>
+    <div class="eyebrow on-image mt-10 md:mt-16"><?php echo htmlspecialchars($product['cat_name'] ?? 'Thủ công'); ?> — Tuyển chọn thủ công</div>
+    <h1 class="serif text-[38px] md:text-[62px] leading-[.94] mt-3 text-[#f7f2e9] max-w-[18ch] rise"><?php echo htmlspecialchars($product['name']); ?></h1>
+  </div>
+</section>
 
-<div class="max-w-[1280px] mx-auto px-4 pb-10">
+<div class="max-w-[1280px] mx-auto px-4 pt-6 pb-10">
   <?php if($msg): ?><div class="bg-[#f1eadf] border border-[var(--line)] rounded-2xl px-4 py-3 flex items-center justify-between text-sm mb-4"><span><span class="w-6 h-6 rounded-full bg-[var(--ink)] text-white grid place-items-center text-xs inline-flex justify-center mr-2">✓</span><?php echo htmlspecialchars($msg); ?></span><a href="cart.php" class="font-semibold underline">Mở giỏ →</a></div><?php endif; ?>
 
   <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-6">
     <div>
       <div class="img-main h-[420px] md:h-[520px] grid place-items-center relative" id="mainImage">
-        <?php if(!empty($product['image'])): ?><img src="<?php echo htmlspecialchars($product['image']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="w-full h-full object-cover">
-        <?php else: ?><span class="text-6xl">🍶</span><?php endif; ?>
+        <img src="<?php echo htmlspecialchars(!empty($product['image']) ? $product['image'] : 'assets/img/product-placeholder.jpg'); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="w-full h-full object-cover">
         <?php if($discount>0): ?><span class="absolute top-4 left-4 bg-[var(--ink)] text-white text-xs font-bold px-3 py-1.5 rounded-full">-<?php echo $discount; ?>% — Tiết kiệm <?php echo formatPrice($saving); ?></span><?php endif; ?>
         <span class="absolute bottom-4 left-4 pill px-3 py-1.5 text-xs bg-white/90 backdrop-blur"><i class="fa-solid fa-certificate text-[var(--terracotta)] mr-1"></i> Nung 1.280°C · Không chì</span>
       </div>
       <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
-        <?php for($t=0;$t<4;$t++): ?><div class="thumb shrink-0 grid place-items-center <?php echo $t==0?'active':''; ?>" onclick="changeMainImage(this)"><?php if(!empty($product['image'])): ?><img src="<?php echo htmlspecialchars($product['image']); ?>" class="w-full h-full object-cover"><?php else: ?><span class="text-xl">🍶</span><?php endif; ?></div><?php endfor; ?>
+        <?php for($t=0;$t<4;$t++): ?><div class="thumb shrink-0 grid place-items-center <?php echo $t==0?'active':''; ?>" onclick="changeMainImage(this)"><img src="<?php echo htmlspecialchars(!empty($product['image']) ? $product['image'] : 'assets/img/product-placeholder.jpg'); ?>" class="w-full h-full object-cover"></div><?php endfor; ?>
         <div class="hidden md:flex items-center gap-2 ml-2 text-xs text-[var(--muted)]"><span class="w-8 h-px bg-[var(--line)]"></span> Ảnh thật tại xưởng</div>
       </div>
     </div>
 
     <div class="card p-6 md:p-7">
       <div class="flex items-start justify-between gap-4">
-        <div><div class="inline-flex items-center gap-2 pill px-3 py-1 text-xs"><span class="w-2 h-2 bg-[#2e7d32] rounded-full"></span> Còn <?php echo (int)$product['stock']; ?> · Sẵn sàng giao</div><h1 class="serif text-[26px] md:text-[32px] leading-[1.05] mt-3"><?php echo htmlspecialchars($product['name']); ?></h1><a href="shop.php?cat=<?php echo htmlspecialchars($product['cat_slug']); ?>" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]"><?php echo htmlspecialchars($product['cat_name']); ?> · Thủ công</a></div>
+        <div><div class="inline-flex items-center gap-2 pill px-3 py-1 text-xs"><span class="w-2 h-2 bg-[#2e7d32] rounded-full"></span> Còn <?php echo (int)$product['stock']; ?> · Sẵn sàng giao</div><div class="serif text-[26px] md:text-[32px] leading-[1.05] mt-3"><?php echo htmlspecialchars($product['name']); ?></div><a href="shop.php?cat=<?php echo htmlspecialchars($product['cat_slug']); ?>" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]"><?php echo htmlspecialchars($product['cat_name']); ?> · Thủ công</a></div>
         <?php if($discount>0): ?><span class="hidden md:inline-flex bg-[var(--terracotta)] text-white text-xs font-bold px-3 py-1.5 rounded-full h-fit">-<?php echo $discount; ?>%</span><?php endif; ?>
       </div>
 
@@ -214,7 +220,7 @@ body{background:var(--paper);color:var(--ink)}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
       <?php foreach($relatedProducts as $rp): $d=0; if(!empty($rp['old_price']) && $rp['old_price']>$rp['price']) $d=round((1-$rp['price']/$rp['old_price'])*100); ?>
       <a href="product-details.php?id=<?php echo $rp['id']; ?>" class="product-card">
-        <div class="img-wrap h-[160px] grid place-items-center relative overflow-hidden"><?php if(!empty($rp['image'])): ?><img src="<?php echo htmlspecialchars($rp['image']); ?>" class="w-full h-full object-cover"><?php else: ?><span class="text-3xl">🍶</span><?php endif; ?><?php if($d>0): ?><span class="absolute top-3 left-3 bg-[var(--ink)] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">-<?php echo $d; ?>%</span><?php endif; ?></div>
+        <div class="img-wrap h-[180px] md:h-[220px] grid place-items-center relative overflow-hidden"><img src="<?php echo htmlspecialchars(!empty($rp['image']) ? $rp['image'] : 'assets/img/product-placeholder.jpg'); ?>" alt="<?php echo htmlspecialchars($rp['name']); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover"><?php if($d>0): ?><span class="absolute top-3 left-3 bg-[var(--ink)] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">-<?php echo $d; ?>%</span><?php endif; ?></div>
         <div class="p-4"><div class="font-medium leading-tight line-clamp-2 text-sm"><?php echo htmlspecialchars($rp['name']); ?></div><div class="flex items-center gap-1 mt-2"><?php for($i=1;$i<=5;$i++): ?><i class="fa-solid fa-star text-[10px] <?php echo $i<=round($rp['rating'])?'text-[#c9a14a]':'text-[#e7ddd0]'; ?>"></i><?php endfor; ?><span class="text-xs text-[var(--muted)] ml-1"><?php echo (int)$rp['review_count']; ?></span></div><div class="mt-3"><span class="price-new text-[16px]"><?php echo formatPrice($rp['price']); ?></span><?php if($d>0): ?><span class="price-old ml-1"><?php echo formatPrice($rp['old_price']); ?></span><?php endif; ?></div></div>
       </a>
       <?php endforeach; ?>
@@ -223,6 +229,15 @@ body{background:var(--paper);color:var(--ink)}
   <?php endif; ?>
 </div>
 
+<footer class="site-footer">
+  <div class="max-w-[1280px] mx-auto px-4 py-10 flex flex-col md:flex-row gap-4 items-center justify-between text-xs text-[var(--muted)]">
+    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif font-bold text-base">Chợ Gia Dụng</span></div>
+    <div class="flex gap-5"><a href="index.php">Trang chủ</a><a href="shop.php">Bộ sưu tập</a><a href="about.php">Câu chuyện</a><a href="term.php">Điều khoản</a></div>
+    <div>© 2026 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
 <script>
 function changeMainImage(el){ const src=el.querySelector('img')?.src; if(src) document.querySelector('#mainImage img').src=src; document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
 function increaseQuantity(){ const i=document.getElementById('quantityInput'); i.value=parseInt(i.value||1)+1; }

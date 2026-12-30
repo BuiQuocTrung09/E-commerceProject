@@ -76,6 +76,30 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['place_order'])){
                     $stmtStock->execute([$it['qty'],$it['id']]);
                 }
                 $pdo->commit();
+                // Gửi thư xác nhận đơn hàng kèm hóa đơn (không làm hỏng đơn nếu gửi thất bại)
+                $orderCode='HD-'.str_pad((string)$orderId,6,'0',STR_PAD_LEFT);
+                $orderForMail=[
+                    'id'=>(int)$orderId,
+                    'code'=>$orderCode,
+                    'date'=>date('d/m/Y H:i'),
+                    'customer_name'=>trim($firstName.' '.$lastName),
+                    'customer_email'=>$email,
+                    'phone'=>$phone,
+                    'address'=>$fullAddress,
+                    'items'=>$items,
+                    'subtotal'=>$subtotal,
+                    'discount'=>$promoDiscount,
+                    'promo_code'=>(string)($_SESSION['promo_code']??''),
+                    'shipping_cost'=>$shippingCost,
+                    'total'=>$total,
+                    'payment'=>$paymentMethod,
+                    'shipping_method'=>$shippingMethod,
+                    'notes'=>$notes,
+                ];
+                $mailOk=false;
+                try{ $mailOk=sendOrderConfirmationEmail($orderForMail); }catch(Throwable $e){ $mailOk=false; }
+                $_SESSION['order_mail_ok']=$mailOk;
+                $_SESSION['order_mail_to']=$email;
                 unset($_SESSION['cart'],$_SESSION['promo_code'],$_SESSION['promo_discount'],$_SESSION['promo_msg']);
                 header('Location: checkout.php?success=1&order_id='.$orderId);
                 exit;
@@ -92,13 +116,15 @@ if(isset($_GET['success']) && isset($_GET['order_id'])){
     $chk->execute([$orderId,$userId]);
     $order=$chk->fetch(PDO::FETCH_ASSOC);
     if($order){
+        $mailOk=!empty($_SESSION['order_mail_ok']);
+        $mailTo=$_SESSION['order_mail_to'] ?? $user['email'];
         $itStmt=$pdo->prepare("SELECT oi.*, p.name FROM order_items oi JOIN products p ON oi.product_id=p.id WHERE order_id=?");
         $itStmt->execute([$orderId]);
         $orderItems=$itStmt->fetchAll(PDO::FETCH_ASSOC);
         ?>
-<!doctype html><html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Đặt hàng thành công</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/><style>:root{--paper:#fdf8f1;--line:#eadfd1;--ink:#1c1916;--muted:#7a6e60;--terracotta:#c45b2f}*{font-family:'Inter',sans-serif}.serif{font-family:'Fraunces',serif}</style></head><body style="background:var(--paper)">
-<div class="max-w-[720px] mx-auto px-4 py-10">
-  <div class="bg-white border border-[var(--line)] rounded-[24px] p-8 text-center">
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Đặt hàng thành công</title><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/><style>:root{--paper:#fdf8f1;--line:#eadfd1;--ink:#1c1916;--muted:#7a6e60;--terracotta:#c45b2f}*{font-family:'Inter',sans-serif}.serif{font-family:'Fraunces',serif}</style><link rel="stylesheet" href="assets/theme.css"></head><body class="bg-hero min-h-screen" style="background:url('assets/img/cta.jpg') center/cover no-repeat #12100d !important">
+<div class="max-w-[720px] mx-auto px-4 py-14 md:py-20">
+  <div class="bg-white/95 border border-[var(--line)] rounded-[26px] p-8 md:p-10 text-center shadow-2xl">
     <div class="w-16 h-16 rounded-full bg-[#eef3ea] border border-[#cde0c7] grid place-items-center mx-auto text-[#2e5937] text-xl"><i class="fa-solid fa-check"></i></div>
     <h1 class="serif text-[30px] mt-4">Cảm ơn bạn — đơn đã nhận!</h1>
     <p class="text-sm text-[var(--muted)] mt-2">Mã đơn <span class="font-mono font-bold text-[var(--ink)]">#<?php echo str_pad($orderId,6,'0',STR_PAD_LEFT); ?></span> · Tụi mình sẽ gói bằng giấy kraft và gửi trong 24h.</p>
@@ -109,7 +135,7 @@ if(isset($_GET['success']) && isset($_GET['order_id'])){
       <div class="text-xs text-[var(--muted)] mt-3">Địa chỉ: <?php echo htmlspecialchars($order['shipping_address']); ?><br>Thanh toán: <?php echo htmlspecialchars($order['payment_method']); ?> · Vận chuyển: <?php echo htmlspecialchars($order['shipping_method']); ?></div>
     </div>
     <div class="flex gap-3 justify-center mt-6"><a href="shop.php" class="px-6 py-3 bg-[var(--ink)] text-white rounded-full text-sm font-semibold">Tiếp tục dạo chợ</a><a href="index.php" class="px-6 py-3 bg-white border border-[var(--line)] rounded-full text-sm font-semibold">Về trang chủ</a></div>
-    <div class="text-xs text-[var(--muted)] mt-4">Đã gửi email xác nhận tới <?php echo htmlspecialchars($user['email']); ?> · Cần đổi gì, nhắn tụi mình nhé.</div>
+    <div class="text-xs text-[var(--muted)] mt-4"><?php if($mailOk): ?>Đã gửi email xác nhận kèm hóa đơn tới <b><?php echo htmlspecialchars($mailTo); ?></b> · <?php else: ?>Chưa gửi được email xác nhận tới <b><?php echo htmlspecialchars($mailTo); ?></b> — đơn vẫn được ghi nhận, bạn xem lại trong Tài khoản · <?php endif; ?>Cần đổi gì, nhắn tụi mình nhé.</div>
   </div>
 </div>
 </body></html>
@@ -160,6 +186,7 @@ body{background:var(--paper);color:var(--ink)}
 .pay-card input{position:absolute;opacity:0}
 .sticky{position:sticky;top:88px}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-center gap-2"><span class="w-2 h-2 bg-[#7ec28a] rounded-full"></span> Thanh toán an toàn · Mã hóa · Không lưu thẻ</div></div>
@@ -186,7 +213,15 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </header>
 
-<div class="max-w-[1280px] mx-auto px-4 py-6">
+<section class="page-hero" style="background-image:url('assets/img/cta.jpg')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-10 pb-10 md:pt-14 md:pb-14">
+    <div class="eyebrow on-image">Bước cuối — an toàn & riêng tư</div>
+    <h1 class="serif text-[40px] md:text-[62px] leading-[.94] mt-3 text-[#f7f2e9] rise">Thanh toán</h1>
+    <p class="text-sm text-white/70 mt-3 max-w-[52ch] leading-6">Nhập thông tin giao hàng, chọn cách giao và thanh toán. Mọi thông tin đều được mã hóa.</p>
+  </div>
+</section>
+
+<div class="max-w-[1280px] mx-auto px-4 pt-8 pb-10">
   <?php if($error): ?><div class="bg-[#fdf0e8] border border-[#f0d0c0] text-[#7a3a20] px-4 py-3 rounded-2xl text-sm mb-6"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
   <div class="grid lg:grid-cols-[1.65fr_.85fr] gap-6 items-start">
     <form method="post" class="space-y-5">
@@ -255,6 +290,14 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
+<footer class="site-footer">
+  <div class="max-w-[1280px] mx-auto px-4 py-10 flex flex-col md:flex-row gap-4 items-center justify-between text-xs text-[var(--muted)]">
+    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif font-bold text-base">Chợ Gia Dụng</span></div>
+    <div class="flex gap-5"><a href="index.php">Trang chủ</a><a href="shop.php">Bộ sưu tập</a><a href="cart.php">Giỏ hàng</a><a href="term.php">Điều khoản</a></div>
+    <div>© 2026 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
 <script>
 const subtotal=<?php echo (int)$subtotal; ?>;
 const promoDiscount=<?php echo (int)$promoDiscount; ?>;

@@ -12,10 +12,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if($email===''||$password===''){ $error='Vui lòng nhập email và mật khẩu.'; }
     else {
         try{
-            $stmt=$pdo->prepare("SELECT id, first_name, last_name, email, password, role FROM users WHERE email=?");
+            $stmt=$pdo->prepare("SELECT id, first_name, last_name, email, password, role, email_verified_at FROM users WHERE email=?");
             $stmt->execute([$email]);
             $user=$stmt->fetch(PDO::FETCH_ASSOC);
             if($user && password_verify($password,$user['password'])){
+                if(empty($user['email_verified_at'])){
+                    // Tài khoản chưa xác minh email: đưa tới trang nhập mã OTP
+                    $_SESSION['verify_email']=$user['email'];
+                    header('Location: verify-email.php'); exit;
+                }
                 $_SESSION['user_id']=$user['id'];
                 $_SESSION['first_name']=$user['first_name'];
                 $_SESSION['last_name']=$user['last_name'];
@@ -48,9 +53,10 @@ body{background:var(--paper);color:var(--ink)}
 .btn-terra:hover{background:#a84522;transform:translateY(-1px)}
 .pill{border:1px solid var(--line);background:var(--cream);border-radius:999px}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
-<body class="min-h-screen flex flex-col">
-<header class="border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
+<body class="auth-page min-h-screen flex flex-col">
+<header class="header border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
   <div class="max-w-[1160px] mx-auto px-4 py-4 flex items-center justify-between">
     <a href="index.php" class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif text-[18px] font-bold">Chợ Gia Dụng</span><span class="hidden md:inline text-xs tracking-[.14em] uppercase text-[var(--muted)] ml-2">Est. 2014</span></a>
     <a href="index.php" class="text-sm hover:underline underline-offset-4">← Về cửa hàng</a>
@@ -58,14 +64,16 @@ body{background:var(--paper);color:var(--ink)}
 </header>
 
 <div class="flex-1 grid lg:grid-cols-[1.05fr_.95fr] max-w-[1160px] mx-auto w-full">
-  <div class="hidden lg:flex flex-col justify-center px-10 py-12">
-    <div class="inline-flex items-center gap-2 pill px-3 py-1.5 text-xs w-fit"><span class="w-2 h-2 bg-[#2e7d32] rounded-full"></span> 2.400+ khách đã tin chọn</div>
-    <h1 class="serif text-[40px] leading-[.95] mt-5">Chào mừng<br>trở lại <span class="italic font-normal">bếp ấm.</span></h1>
-    <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[42ch]">Đăng nhập để xem đơn hàng, lưu món yêu thích và nhận thư nhà mỗi tháng — chỉ một email, không spam.</p>
+  <div class="auth-visual hidden lg:flex flex-col justify-end px-10 py-12" style="background-image:url('assets/img/auth-hero.jpg')">
+    <div class="rise">
+      <div class="inline-flex items-center gap-2 pill px-3.5 py-1.5 text-xs w-fit"><span class="w-2 h-2 bg-[#7ec28a] rounded-full"></span> 2.400+ khách đã tin chọn</div>
+      <h1 class="serif text-[46px] leading-[.92] mt-5 text-[#f7f2e9]">Chào mừng<br>trở lại <span class="italic font-normal text-[#e9a978]">bếp ấm.</span></h1>
+      <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[42ch]">Đăng nhập để xem đơn hàng, lưu món yêu thích và nhận thư nhà mỗi tháng — chỉ một email, không spam.</p>
+    </div>
     <div class="mt-8 grid gap-3">
       <div class="card p-4 flex gap-3 items-center"><span class="w-10 h-10 rounded-full bg-[var(--paper2)] border border-[var(--line)] grid place-items-center"><i class="fa-solid fa-box-open text-sm"></i></span><div><div class="text-sm font-medium">Theo dõi đơn dễ dàng</div><div class="text-xs text-[var(--muted)]">Cập nhật giao hàng qua email & SMS</div></div></div>
       <div class="card p-4 flex gap-3 items-center"><span class="w-10 h-10 rounded-full bg-[var(--paper2)] border border-[var(--line)] grid place-items-center"><i class="fa-regular fa-heart text-sm"></i></span><div><div class="text-sm font-medium">Lưu món yêu thích</div><div class="text-xs text-[var(--muted)]">Tạo danh sách riêng cho căn bếp của bạn</div></div></div>
-      <div class="bg-[var(--ink)] text-[#fdf8f1] rounded-2xl p-5 mt-2">
+      <div class="bg-black/35 border border-white/15 backdrop-blur-md text-[#f7f2e9] rounded-2xl p-5 mt-2">
         <div class="text-sm font-medium">“Giao nhanh, gói giấy kraft rất xinh. Mình giữ lại làm giấy gói quà.”</div><div class="text-xs text-white/60 mt-2">— Minh Anh, Q.3</div>
       </div>
     </div>
@@ -103,6 +111,7 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
+<script src="assets/app.js"></script>
 <script>
 const emailInput=document.getElementById('email');
 const rememberChk=document.getElementById('rememberMe');

@@ -22,6 +22,7 @@ try {
         city VARCHAR(100),
         password VARCHAR(255) NOT NULL,
         role VARCHAR(20) NOT NULL DEFAULT 'user',
+        email_verified_at DATETIME DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX (email),
         INDEX (phone)
@@ -31,8 +32,27 @@ try {
     $uCols = $pdo->query("SHOW COLUMNS FROM users")->fetchAll(PDO::FETCH_COLUMN,0);
     if(!in_array('role',$uCols)) $pdo->exec("ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user'");
 
+    // Cột xác minh email cho DB cũ: tài khoản đã có từ trước coi như đã xác minh
+    if(!in_array('email_verified_at',$uCols)){
+        $pdo->exec("ALTER TABLE users ADD COLUMN email_verified_at DATETIME DEFAULT NULL AFTER role");
+        $pdo->exec("UPDATE users SET email_verified_at=NOW() WHERE email_verified_at IS NULL");
+    }
+
     // Bảng lưu mã OTP đặt lại mật khẩu
     $pdo->exec("CREATE TABLE IF NOT EXISTS password_resets (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        otp_hash VARCHAR(64) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        attempts TINYINT DEFAULT 0,
+        used TINYINT DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (user_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )");
+
+    // Bảng lưu mã OTP xác minh email khi đăng ký
+    $pdo->exec("CREATE TABLE IF NOT EXISTS email_verifications (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
         otp_hash VARCHAR(64) NOT NULL,
@@ -148,7 +168,7 @@ try {
     $chk = $pdo->prepare("SELECT id FROM users WHERE email=?");
     $chk->execute(['admin@chopgiadung.vn']);
     if(!$chk->fetch()){
-        $ins = $pdo->prepare("INSERT INTO users (first_name,last_name,gender,email,phone,address,city,password,role) VALUES (?,?,?,?,?,?,?,?,?)");
+        $ins = $pdo->prepare("INSERT INTO users (first_name,last_name,gender,email,phone,address,city,password,role,email_verified_at) VALUES (?,?,?,?,?,?,?,?,?,NOW())");
         $ins->execute(['Trung','Quốc','male','admin@chopgiadung.vn','02838238888','Số 1 Lò Rèn','Hà Nội',password_hash('Admin123',PASSWORD_DEFAULT),'admin']);
     }
 
@@ -214,78 +234,312 @@ if(!function_exists('csrfCheck')){
     }
 }
 
-/* ---------- Gửi email (Resend HTTP API, không cần Composer) ---------- */
-if(!function_exists('resendApiKey')){
-    /** Đọc API key: ưu tiên file config.local.php (localhost), sau đó đến biến môi trường (production). */
-    function resendApiKey(){
-        static $cached = null;
-        if($cached !== null) return $cached;
-        $cached = '';
+/* ---------- Gửi email qua EmailJS REST API (không cần Composer) ---------- */
+if(!function_exists('emailJsConfig')){
+    /**
+     * Đọc cấu hình EmailJS: ưu tiên Home/config.local.php, sau đó đến biến môi trường.
+     * Trả về ['service_id', 'template_id', 'public_key', 'private_key'].
+     */
+    function emailJsConfig(){
+        static $cfg = null;
+        if($cfg !== null) return $cfg;
+        $cfg = ['service_id'=>'', 'template_id'=>'', 'public_key'=>'', 'private_key'=>''];
         $cfgFile = __DIR__.'/config.local.php';
         if(is_file($cfgFile)){
-            require $cfgFile;
-            if(defined('RESEND_API_KEY_LOCAL') && RESEND_API_KEY_LOCAL !== ''){
-                $cached = RESEND_API_KEY_LOCAL;
-            }
+            require_once $cfgFile;
+            if(defined('EMAILJS_SERVICE_ID'))  $cfg['service_id']  = (string)EMAILJS_SERVICE_ID;
+            if(defined('EMAILJS_TEMPLATE_ID')) $cfg['template_id'] = (string)EMAILJS_TEMPLATE_ID;
+            if(defined('EMAILJS_PUBLIC_KEY'))  $cfg['public_key']  = (string)EMAILJS_PUBLIC_KEY;
+            if(defined('EMAILJS_PRIVATE_KEY')) $cfg['private_key'] = (string)EMAILJS_PRIVATE_KEY;
         }
-        if($cached === '' && getenv('RESEND_API_KEY')){
-            $cached = getenv('RESEND_API_KEY');
+        $envMap = [
+            'service_id'  => 'EMAILJS_SERVICE_ID',
+            'template_id' => 'EMAILJS_TEMPLATE_ID',
+            'public_key'  => 'EMAILJS_PUBLIC_KEY',
+            'private_key' => 'EMAILJS_PRIVATE_KEY',
+        ];
+        foreach($envMap as $key => $envName){
+            if($cfg[$key] === '' && getenv($envName)) $cfg[$key] = (string)getenv($envName);
         }
-        return $cached;
+        return $cfg;
     }
 }
 if(!function_exists('sendEmail')){
     /**
-     * Gửi email qua Resend. Key lấy từ Home/config.local.php (localhost)
-     * hoặc biến môi trường RESEND_API_KEY (production).
-     * Lưu ý: gói miễn phí của Resend chỉ gửi được tới email chủ tài khoản
-     * cho tới khi bạn xác thực riêng domain gửi (xem resend.com/domains).
-     * Trả về true nếu gửi thành công, false nếu thất bại / chưa có API key.
+     * Gửi email qua EmailJS: POST https://api.emailjs.com/api/v1.0/email/send
+     * Cấu hình: Home/config.local.php (hoặc biến môi trường EMAILJS_*).
+     *
+     * Template EmailJS cần có các biến:
+     *   - To Email: {{to_email}}
+     *   - Subject:  {{subject}}
+     *   - Content (chế độ code <>): {{{message}}}   (3 dấu ngoặc để giữ HTML)
+     *   - tùy chọn: {{from_name}}, {{reply_to}}
+     * Đính kèm hóa đơn (tùy chọn): trong tab Attachments của template, thêm
+     *   Variable Attachment: Parameter name = invoice_file, Filename = {{invoice_name}},
+     *   Content type = text/html.
+     *
+     * Trả về true nếu gửi thành công, false nếu thất bại / chưa cấu hình.
+     * $attachments: [['filename' => 'HoaDon.html', 'content' => base64_encode($bytes)], ...]
      */
-    function sendEmail($toEmail, $subject, $htmlBody){
-        $apiKey = resendApiKey();
-        if(!$apiKey){
-            // Chưa cấu hình API key — ghi ra file log để thử locally
-            @file_put_contents(__DIR__.'/otp_dev.log', date('Y-m-d H:i:s')." | TO: $toEmail | SUBJECT: $subject\n", FILE_APPEND);
+    function sendEmail($toEmail, $subject, $htmlBody, $attachments = []){
+        $cfg = emailJsConfig();
+        $ready = $cfg['service_id'] !== '' && $cfg['template_id'] !== '' && $cfg['public_key'] !== '';
+        if(!$ready){
+            // Chưa cấu hình EmailJS — ghi ra file log để thử locally (kèm nội dung để đọc được OTP)
+            $plain = html_entity_decode(strip_tags(str_replace(['</p>','</div>','</tr>','<br>','<br/>','<br />'],["\n","\n","\n","\n","\n","\n"], $htmlBody)), ENT_QUOTES, 'UTF-8');
+            $files = $attachments ? ' | FILES: '.implode(', ', array_column($attachments, 'filename')) : '';
+            @file_put_contents(__DIR__.'/otp_dev.log', date('Y-m-d H:i:s')." | TO: $toEmail | SUBJECT: $subject".$files."\n".trim($plain)."\n----\n", FILE_APPEND);
             return false;
         }
-        $payload = json_encode([
-            'from'    => 'Chợ Gia Dụng <onboarding@resend.dev>',
-            'to'      => [$toEmail],
-            'subject' => $subject,
-            'html'    => $htmlBody,
-        ]);
-        $ch = curl_init('https://api.resend.com/emails');
+        $params = [
+            'to_email'  => $toEmail,
+            'subject'   => $subject,
+            'message'   => $htmlBody,
+            'from_name' => 'Chợ Gia Dụng',
+            'reply_to'  => 'info@chopgiadung.vn',
+        ];
+        // File đính kèm: chỉ có tác dụng khi template có Variable Attachment tên "invoice_file"
+        if($attachments){
+            $a = $attachments[0];
+            $params['invoice_file'] = $a['content'];   // nội dung Base64
+            $params['invoice_name'] = $a['filename'];
+        }
+        $data = [
+            'service_id'      => $cfg['service_id'],
+            'template_id'     => $cfg['template_id'],
+            'user_id'         => $cfg['public_key'],
+            'template_params' => $params,
+        ];
+        if($cfg['private_key'] !== '') $data['accessToken'] = $cfg['private_key'];
+
+        $ch = curl_init('https://api.emailjs.com/api/v1.0/email/send');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_TIMEOUT        => 10,
-            CURLOPT_HTTPHEADER     => [
-                'Authorization: Bearer '.$apiKey,
-                'Content-Type: application/json',
-            ],
+            CURLOPT_POSTFIELDS     => json_encode($data),
+            CURLOPT_TIMEOUT        => 20,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
         ]);
-        curl_exec($ch);
+        $resp = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-        return $code === 200;
+        if($code !== 200){
+            // Ghi lỗi để dễ kiểm tra khi cấu hình sai service/template/key
+            @file_put_contents(__DIR__.'/otp_dev.log', date('Y-m-d H:i:s')." | EMAILJS ERROR $code | TO: $toEmail | ".substr((string)$resp,0,300)."\n", FILE_APPEND);
+            return false;
+        }
+        return true;
     }
 }
 
 /* ---------- Email template ấm, giống nhận diện cửa hàng ---------- */
 if(!function_exists('emailWrap')){
-    function emailWrap($title, $innerHtml){
+    /** $footNote: null = câu mặc định cho email OTP; chuỗi khác = thay câu đó ('' để bỏ). */
+    function emailWrap($title, $innerHtml, $footNote = null){
+        if($footNote === null){
+            $footNote = 'Nếu bạn không yêu cầu việc này, cứ bỏ qua email — tài khoản của bạn vẫn an toàn.';
+        }
         return '<div style="background:#fdf8f1;padding:28px 12px;font-family:Arial,Helvetica,sans-serif">'
             .'<div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #eadfd1;border-radius:18px;overflow:hidden">'
             .'<div style="background:#1c1916;padding:20px 26px;color:#fdf8f1;font-size:15px;font-weight:bold">Chợ Gia Dụng</div>'
             .'<div style="padding:26px;color:#1c1916">'
             .'<h2 style="margin:0 0 12px;font-size:20px">'.$title.'</h2>'
             .$innerHtml
-            .'<p style="color:#7a6e60;font-size:12px;margin-top:22px">Nếu bạn không yêu cầu việc này, cứ bỏ qua email — tài khoản của bạn vẫn an toàn.</p>'
+            .($footNote !== '' ? '<p style="color:#7a6e60;font-size:12px;margin-top:22px">'.$footNote.'</p>' : '')
             .'</div>'
             .'<div style="background:#fdf8f1;padding:14px 26px;color:#7a6e60;font-size:11px;border-top:1px solid #eadfd1">© '.date('Y').' Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>'
             .'</div></div>';
+    }
+}
+
+if(!function_exists('otpBoxHtml')){
+    /** Ô hiển thị mã OTP 6 số trong email. */
+    function otpBoxHtml($otp){
+        return '<div style="background:#fdf8f1;border:1px solid #eadfd1;border-radius:14px;text-align:center;padding:18px;margin:18px 0"><span style="font-size:32px;letter-spacing:10px;font-weight:bold;color:#c45b2f">'.htmlspecialchars($otp).'</span></div>';
+    }
+}
+
+/* ---------- OTP xác minh email khi đăng ký ---------- */
+if(!function_exists('issueEmailVerifyOtp')){
+    /**
+     * Tạo mã OTP 6 số xác minh email, lưu dạng băm và gửi cho user.
+     * Trả về: 'ok' | 'limit' (quá 3 lần / 15 phút) | 'send_failed'.
+     */
+    function issueEmailVerifyOtp(PDO $pdo, array $user){
+        $recent = $pdo->prepare("SELECT COUNT(*) FROM email_verifications WHERE user_id=? AND created_at > (NOW() - INTERVAL 15 MINUTE)");
+        $recent->execute([$user['id']]);
+        if((int)$recent->fetchColumn() >= 3) return 'limit';
+
+        $otp  = (string)random_int(100000, 999999);
+        $hash = hash('sha256', $otp);
+        // Vô hiệu mọi mã cũ đang chờ
+        $pdo->prepare("UPDATE email_verifications SET used=1 WHERE user_id=? AND used=0")->execute([$user['id']]);
+        $ins = $pdo->prepare("INSERT INTO email_verifications (user_id, otp_hash, expires_at) VALUES (?,?,?)");
+        $ins->execute([$user['id'], $hash, date('Y-m-d H:i:s', time()+600)]);
+
+        $name = trim(($user['first_name'] ?? '').' '.($user['last_name'] ?? ''));
+        $sent = sendEmail(
+            $user['email'],
+            'Mã xác minh email — Chợ Gia Dụng',
+            emailWrap(
+                'Xác minh email của bạn',
+                '<p style="font-size:14px;color:#3a332d;line-height:22px">Chào '.htmlspecialchars($name ?: 'bạn').', tài khoản Chợ Gia Dụng vừa được tạo. Nhập mã này ở trang xác minh để kích hoạt tài khoản (hiệu lực <b>10 phút</b>):</p>'
+                .otpBoxHtml($otp)
+                .'<p style="font-size:13px;color:#7a6e60">Không phải bạn tạo tài khoản? Cứ bỏ qua email — tài khoản sẽ không được kích hoạt. Đừng chia sẻ mã này với ai.</p>'
+            )
+        );
+        return $sent ? 'ok' : 'send_failed';
+    }
+}
+if(!function_exists('verifyEmailOtp')){
+    /**
+     * Kiểm tra mã OTP xác minh email. Đúng thì đánh dấu email_verified_at.
+     * Trả về ['ok' => bool, 'error' => string].
+     */
+    function verifyEmailOtp(PDO $pdo, array $user, $otp){
+        $row = $pdo->prepare("SELECT * FROM email_verifications WHERE user_id=? AND used=0 ORDER BY id DESC LIMIT 1");
+        $row->execute([$user['id']]);
+        $rec = $row->fetch(PDO::FETCH_ASSOC);
+        if(!$rec) return ['ok'=>false, 'error'=>'Không có mã nào đang chờ. Bấm "Gửi lại mã" nhé.'];
+        if((int)$rec['attempts'] >= 5) return ['ok'=>false, 'error'=>'Bạn nhập sai quá 5 lần. Bấm "Gửi lại mã" để nhận mã mới.'];
+        if(strtotime($rec['expires_at']) < time()) return ['ok'=>false, 'error'=>'Mã đã hết hạn (10 phút). Bấm "Gửi lại mã" nhé.'];
+        if(!hash_equals($rec['otp_hash'], hash('sha256', $otp))){
+            $pdo->prepare("UPDATE email_verifications SET attempts=attempts+1 WHERE id=?")->execute([$rec['id']]);
+            $left = 5 - (int)$rec['attempts'] - 1;
+            return ['ok'=>false, 'error'=>'Mã chưa đúng. Còn '.$left.' lần thử.'];
+        }
+        $pdo->beginTransaction();
+        try{
+            $pdo->prepare("UPDATE users SET email_verified_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$user['id']]);
+            $pdo->prepare("UPDATE email_verifications SET used=1 WHERE id=?")->execute([$rec['id']]);
+            $pdo->commit();
+        }catch(PDOException $e){
+            $pdo->rollBack();
+            return ['ok'=>false, 'error'=>'Lỗi hệ thống, thử lại nhé.'];
+        }
+        return ['ok'=>true, 'error'=>''];
+    }
+}
+
+/* ---------- Thư xác nhận đơn hàng kèm hóa đơn ---------- */
+if(!function_exists('moneyVnd')){
+    function moneyVnd($n){ return number_format((float)$n, 0, ',', '.').'đ'; }
+}
+if(!function_exists('shippingLabel')){
+    function shippingLabel($m){
+        $map = ['standard'=>'Tiêu chuẩn (3–5 ngày)','express'=>'Nhanh (1–2 ngày)','same-day'=>'Trong ngày'];
+        return $map[$m] ?? (string)$m;
+    }
+}
+if(!function_exists('paymentLabel')){
+    function paymentLabel($m){
+        $map = ['cod'=>'Thanh toán khi nhận hàng (COD)','bank'=>'Chuyển khoản ngân hàng','credit-card'=>'Thẻ Visa / Mastercard','ewallet'=>'Ví điện tử (MoMo / ZaloPay)'];
+        return $map[$m] ?? (string)$m;
+    }
+}
+if(!function_exists('invoiceInfoHtml')){
+    /** Bảng thông tin đơn hàng dùng chung cho email và file hóa đơn. */
+    function invoiceInfoHtml(array $o){
+        $muted = 'padding:3px 0;color:#7a6e60;width:38%;vertical-align:top';
+        $cell  = 'padding:3px 0;vertical-align:top';
+        $rows = [
+            ['Mã đơn / hóa đơn', '<b>'.htmlspecialchars($o['code']).'</b>'],
+            ['Ngày đặt', htmlspecialchars($o['date'])],
+            ['Khách hàng', htmlspecialchars($o['customer_name'])],
+            ['Email', htmlspecialchars($o['customer_email'])],
+            ['Điện thoại', htmlspecialchars($o['phone'])],
+            ['Giao tới', htmlspecialchars($o['address'])],
+            ['Vận chuyển', htmlspecialchars(shippingLabel($o['shipping_method']))],
+            ['Thanh toán', htmlspecialchars(paymentLabel($o['payment']))],
+        ];
+        if(!empty($o['notes'])) $rows[] = ['Ghi chú', htmlspecialchars($o['notes'])];
+        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;line-height:20px;margin:12px 0">';
+        foreach($rows as $r){
+            $html .= '<tr><td style="'.$muted.'">'.$r[0].'</td><td style="'.$cell.'">'.$r[1].'</td></tr>';
+        }
+        return $html.'</table>';
+    }
+}
+if(!function_exists('invoiceTableHtml')){
+    /** Bảng hàng hóa + tổng tiền của hóa đơn. */
+    function invoiceTableHtml(array $o){
+        $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;margin:12px 0">';
+        $html .= '<tr style="background:#f5ece0;color:#3a332d;font-size:11px;text-transform:uppercase;letter-spacing:.06em">'
+            .'<th align="left" style="padding:9px 10px">Sản phẩm</th>'
+            .'<th align="center" style="padding:9px 10px">SL</th>'
+            .'<th align="right" style="padding:9px 10px">Đơn giá</th>'
+            .'<th align="right" style="padding:9px 10px">Thành tiền</th></tr>';
+        foreach($o['items'] as $it){
+            $html .= '<tr style="border-bottom:1px solid #eadfd1">'
+                .'<td style="padding:9px 10px">'.htmlspecialchars($it['name']).'</td>'
+                .'<td align="center" style="padding:9px 10px">'.(int)$it['qty'].'</td>'
+                .'<td align="right" style="padding:9px 10px">'.moneyVnd($it['price']).'</td>'
+                .'<td align="right" style="padding:9px 10px">'.moneyVnd($it['line']).'</td></tr>';
+        }
+        $html .= '</table>';
+        $rows = [];
+        $rows[] = ['Tạm tính', moneyVnd($o['subtotal'])];
+        $rows[] = ['Vận chuyển ('.htmlspecialchars(shippingLabel($o['shipping_method'])).')', ((float)$o['shipping_cost'] <= 0 ? 'Miễn phí' : moneyVnd($o['shipping_cost']))];
+        if((float)$o['discount'] > 0){
+            $rows[] = ['Giảm giá'.(!empty($o['promo_code']) ? ' (mã '.htmlspecialchars($o['promo_code']).')' : ''), '-'.moneyVnd($o['discount'])];
+        }
+        $rows[] = ['<b>Tổng cộng</b>', '<b style="font-size:16px;color:#c45b2f">'.moneyVnd($o['total']).'</b>'];
+        $html .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">';
+        foreach($rows as $r){
+            $html .= '<tr><td style="padding:5px 10px">'.$r[0].'</td><td align="right" style="padding:5px 10px">'.$r[1].'</td></tr>';
+        }
+        return $html.'</table>';
+    }
+}
+if(!function_exists('renderInvoiceDocument')){
+    /** File hóa đơn HTML độc lập (đính kèm email, mở bằng trình duyệt / in ra được). */
+    function renderInvoiceDocument(array $o){
+        return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Hóa đơn '.htmlspecialchars($o['code']).'</title>'
+            .'<style>body{margin:0;background:#f5ece0;font-family:Arial,Helvetica,sans-serif;color:#1c1916}table{border-collapse:collapse}@media print{body{background:#fff}.sheet{border:0 !important;margin:0 !important}}</style></head><body>'
+            .'<div class="sheet" style="max-width:720px;margin:24px auto;background:#fff;border:1px solid #eadfd1;border-radius:16px;padding:28px">'
+            .'<table role="presentation" width="100%"><tr><td>'
+            .'<div style="font-size:22px;font-weight:bold">Chợ Gia Dụng</div>'
+            .'<div style="font-size:12px;color:#7a6e60;line-height:18px">Gốm — Gang — Gỗ — Giấy<br>info@chopgiadung.vn · (028) 3823 8888</div>'
+            .'</td><td align="right" valign="top">'
+            .'<div style="font-size:20px;font-weight:bold;letter-spacing:.06em">HÓA ĐƠN</div>'
+            .'<div style="font-size:12px;color:#7a6e60">Số: '.htmlspecialchars($o['code']).'</div>'
+            .'</td></tr></table>'
+            .'<hr style="border:0;border-top:1px solid #eadfd1;margin:16px 0">'
+            .invoiceInfoHtml($o)
+            .invoiceTableHtml($o)
+            .'<hr style="border:0;border-top:1px solid #eadfd1;margin:16px 0">'
+            .'<p style="font-size:11px;color:#7a6e60;line-height:18px;margin:0">Cảm ơn bạn đã mua sắm tại Chợ Gia Dụng. Hóa đơn này được tạo tự động khi đặt hàng, dùng để đối chiếu và bảo hành (không phải hóa đơn GTGT). Cần hỗ trợ, trả lời email này hoặc nhắn info@chopgiadung.vn.</p>'
+            .'</div></body></html>';
+    }
+}
+if(!function_exists('renderOrderEmailHtml')){
+    /** Nội dung email xác nhận đơn hàng (có bảng hóa đơn ngay trong thư). */
+    function renderOrderEmailHtml(array $o){
+        return emailWrap(
+            'Đơn hàng '.htmlspecialchars($o['code']).' đã được nhận',
+            '<p style="font-size:14px;color:#3a332d;line-height:22px">Cảm ơn <b>'.htmlspecialchars($o['customer_name']).'</b> đã đặt hàng tại Chợ Gia Dụng. Tụi mình đã nhận đơn và sẽ gói bằng giấy kraft, gửi đi trong 24h. Bạn sẽ nhận được thông báo khi đơn bắt đầu giao.</p>'
+            .invoiceInfoHtml($o)
+            .'<div style="font-size:14px;font-weight:bold;margin-top:18px">Hóa đơn của bạn</div>'
+            .invoiceTableHtml($o)
+            .'<p style="font-size:13px;color:#7a6e60;line-height:20px">Hóa đơn chi tiết được đính kèm trong email này (file <b>HoaDon-'.htmlspecialchars($o['code']).'.html</b>). Cần đổi địa chỉ hay ghi chú gì, trả lời email này trước khi đơn được giao nhé.</p>',
+            ''
+        );
+    }
+}
+if(!function_exists('sendOrderConfirmationEmail')){
+    /**
+     * Gửi thư xác nhận đơn hàng kèm file hóa đơn cho khách.
+     * $o: id, code, date, customer_name, customer_email, phone, address,
+     *     items[['name','qty','price','line']], subtotal, discount, promo_code,
+     *     shipping_cost, total, payment, shipping_method, notes.
+     */
+    function sendOrderConfirmationEmail(array $o){
+        return sendEmail(
+            $o['customer_email'],
+            'Xác nhận đơn hàng '.$o['code'].' — kèm hóa đơn · Chợ Gia Dụng',
+            renderOrderEmailHtml($o),
+            [['filename' => 'HoaDon-'.$o['code'].'.html', 'content' => base64_encode(renderInvoiceDocument($o))]]
+        );
     }
 }
 

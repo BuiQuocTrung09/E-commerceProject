@@ -152,32 +152,36 @@ body{background:var(--paper);color:var(--ink)}
 .otp-input{letter-spacing:14px;text-align:center;font-size:24px;font-weight:600;font-family:'Fraunces',serif}
 .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-between"><span class="hidden md:inline">Gói giấy kraft — không nilon</span><span>Tài khoản · Thông tin & bảo mật</span><a href="shop.php" class="hidden md:inline hover:text-white/70">Tiếp tục chọn đồ →</a></div></div>
 <header class="header sticky top-0 z-40">
-  <div class="max-w-[1280px] mx-auto px-4 py-4 flex items-center gap-6">
+  <div class="max-w-[1280px] mx-auto px-4 py-4 flex items-center gap-3 lg:gap-6">
     <a href="index.php" class="flex items-center gap-3 shrink-0"><span class="w-10 h-10 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center text-[15px] font-bold">cg</span><span class="serif text-[20px] font-bold">Chợ Gia Dụng</span></a>
-    <nav class="hidden md:flex items-center gap-6 text-sm ml-6"><a href="index.php" class="hover:text-black/60">Trang chủ</a><a href="shop.php" class="hover:text-black/60">Chợ</a><a href="about.php" class="hover:text-black/60">Câu chuyện</a><a href="profile.php" class="font-semibold underline underline-offset-8">Tài khoản</a></nav>
+    <nav class="hidden lg:flex items-center gap-6 text-sm ml-6"><a href="index.php" class="hover:text-black/60">Trang chủ</a><a href="shop.php" class="hover:text-black/60">Chợ</a><a href="about.php" class="hover:text-black/60">Câu chuyện</a><a href="profile.php" class="font-semibold underline underline-offset-8">Tài khoản</a></nav>
     <div class="ml-auto flex items-center gap-2">
       <a href="profile.php" class="hidden md:inline-flex items-center gap-2 pill h-[42px] px-4 text-sm bg-white"><i class="fa-regular fa-user"></i><span class="max-w-[110px] truncate"><?php echo $displayName; ?></span></a>
-      <a href="cart.php" class="relative pill h-[42px] px-4 flex items-center gap-2 text-sm font-medium"><i class="fa-solid fa-bag-shopping"></i><span class="hidden sm:inline">Giỏ</span><span class="bg-[var(--terracotta)] text-white text-[11px] font-bold min-w-[20px] h-5 grid place-items-center rounded-full px-1.5"><?php echo $cartCount; ?></span></a>
-      <a href="logout.php" class="pill h-[42px] px-4 flex items-center text-sm text-[var(--terracotta)] font-medium hover:bg-white">Đăng xuất</a>
+      <a href="cart.php" class="relative pill h-[42px] px-3 sm:px-4 flex items-center gap-2 text-sm font-medium"><i class="fa-solid fa-bag-shopping"></i><span class="hidden sm:inline">Giỏ</span><span class="bg-[var(--terracotta)] text-white text-[11px] font-bold min-w-[20px] h-5 grid place-items-center rounded-full px-1.5"><?php echo $cartCount; ?></span></a>
+      <a href="logout.php" class="pill h-[42px] px-3 sm:px-4 flex items-center text-sm text-[var(--terracotta)] font-medium hover:bg-white">Đăng xuất</a>
     </div>
   </div>
 </header>
 
-<div class="max-w-[1080px] mx-auto px-4 py-6">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <div class="text-[11px] tracking-[.16em] uppercase text-[var(--muted)]">Xin chào</div>
-      <h1 class="serif text-[32px] md:text-[40px] leading-none mt-2"><?php echo htmlspecialchars($user['first_name'].' '.$user['last_name']); ?></h1>
+<section class="page-hero" style="background-image:url('assets/img/teapot.jpg')">
+  <div class="max-w-[1080px] mx-auto px-5 md:px-4 pt-10 pb-10 md:pt-14 md:pb-14 flex flex-wrap items-end justify-between gap-5">
+    <div class="rise">
+      <div class="eyebrow on-image">Tài khoản — Xin chào</div>
+      <h1 class="serif text-[40px] md:text-[60px] leading-[.94] mt-3 text-[#f7f2e9]"><?php echo htmlspecialchars($user['first_name'].' '.$user['last_name']); ?></h1>
     </div>
     <div class="flex gap-2 text-sm">
-      <a href="index.php" class="btn-ghost px-5 py-2.5">← Về cửa hàng</a>
-      <?php if(isAdmin()): ?><a href="admin.php" class="pill px-5 py-2.5 bg-[var(--ink)] text-white border-[var(--ink)] font-medium"><i class="fa-solid fa-shield-halved mr-1 text-xs"></i>Quản trị</a><?php endif; ?>
+      <a href="index.php" class="btn-ghost px-5 py-3">← Về cửa hàng</a>
+      <?php if(isAdmin()): ?><a href="admin.php" class="btn-terra px-5 py-3 font-medium"><i class="fa-solid fa-shield-halved mr-1 text-xs"></i>Quản trị</a><?php endif; ?>
     </div>
   </div>
+</section>
+
+<div class="max-w-[1080px] mx-auto px-4 pt-8 pb-6">
 
   <?php if($flashSuccess): ?><div class="mt-5 bg-[#eef3ea] border border-[#cde0c7] text-[#2e5937] px-4 py-3 rounded-2xl text-sm"><?php echo htmlspecialchars($flashSuccess); ?></div><?php endif; ?>
   <?php if(isset($_GET['pw']) && $_GET['pw']==='ok' && !$flashSuccess): ?><div class="mt-5 bg-[#eef3ea] border border-[#cde0c7] text-[#2e5937] px-4 py-3 rounded-2xl text-sm">Đổi mật khẩu thành công!</div><?php endif; ?>
@@ -294,9 +298,10 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
-<footer class="mt-8 border-t border-[var(--line)] bg-[#fdf8f1]">
-  <div class="max-w-[1080px] mx-auto px-4 py-8 text-center text-xs text-[var(--muted)]">© <?php echo date('Y'); ?> Chợ Gia Dụng · <a href="term.php" class="underline">Điều khoản</a></div>
+<footer class="site-footer">
+  <div class="max-w-[1080px] mx-auto px-4 py-10 text-center text-xs text-[var(--muted)]">© <?php echo date('Y'); ?> Chợ Gia Dụng · <a href="term.php" class="underline">Điều khoản</a></div>
 </footer>
+<script src="assets/app.js"></script>
 
 <script>
 // nút "Hủy" ở bước OTP mở lại bước 1 bằng cách hiện form ẩn — không cần vì form 1 bị thay thế; giữ đơn giản

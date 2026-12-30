@@ -29,16 +29,30 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $error='Bạn cần đồng ý điều khoản.';
     } else {
         try{
-            $chk=$pdo->prepare("SELECT id FROM users WHERE email=?");
+            $chk=$pdo->prepare("SELECT id, first_name, last_name, email, email_verified_at FROM users WHERE email=?");
             $chk->execute([$email]);
-            if($chk->fetch()){ $error='Email đã được đăng ký.'; }
+            $existing=$chk->fetch(PDO::FETCH_ASSOC);
+            if($existing && !empty($existing['email_verified_at'])){ $error='Email đã được đăng ký.'; }
+            elseif($existing){
+                // Email đã đăng ký nhưng chưa xác minh: gửi lại mã và đưa tới trang xác minh
+                $res=issueEmailVerifyOtp($pdo,$existing);
+                $_SESSION['verify_email']=$existing['email'];
+                $_SESSION['verify_notice']=$res==='limit'
+                    ? 'Bạn vừa yêu cầu mã quá nhiều lần. Thử gửi lại sau ít phút.'
+                    : ($res==='ok' ? 'Email này đã đăng ký nhưng chưa xác minh — tụi mình vừa gửi mã mới tới hộp thư của bạn.' : 'Chưa gửi được email xác minh lúc này. Bấm "Gửi lại mã" để thử lại.');
+                header('Location: verify-email.php'); exit;
+            }
             else {
                 $hash=password_hash($password,PASSWORD_DEFAULT);
-                $stmt=$pdo->prepare("INSERT INTO users (first_name,last_name,email,phone,address,city,password) VALUES (?,?,?,?,?,?,?)");
+                $stmt=$pdo->prepare("INSERT INTO users (first_name,last_name,email,phone,address,city,password,email_verified_at) VALUES (?,?,?,?,?,?,?,NULL)");
                 $stmt->execute([$firstName,$lastName,$email,$phone,$address,$city,$hash]);
-                $success='Tạo tài khoản xong — đang đưa bạn tới đăng nhập...';
-                $old=['firstName'=>'','lastName'=>'','email'=>'','phone'=>'','address'=>'','city'=>''];
-                header('Refresh: 1.5; URL=login.php?registered=1');
+                $newId=(int)$pdo->lastInsertId();
+                $res=issueEmailVerifyOtp($pdo,['id'=>$newId,'first_name'=>$firstName,'last_name'=>$lastName,'email'=>$email]);
+                $_SESSION['verify_email']=$email;
+                $_SESSION['verify_notice']=$res==='limit'
+                    ? 'Bạn vừa yêu cầu mã quá nhiều lần. Thử gửi lại sau ít phút.'
+                    : ($res==='ok' ? '' : 'Tài khoản đã tạo nhưng chưa gửi được email xác minh. Bấm "Gửi lại mã" để thử lại.');
+                header('Location: verify-email.php'); exit;
             }
         }catch(PDOException $e){ $error='Lỗi: '.$e->getMessage(); }
     }
@@ -69,9 +83,10 @@ body{background:var(--paper);color:var(--ink)}
 .strength{height:6px;background:var(--paper2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
 .strength-bar{height:100%;width:0%;transition:.3s;border-radius:999px}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
-<body class="min-h-screen flex flex-col">
-<header class="border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
+<body class="auth-page min-h-screen flex flex-col">
+<header class="header border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
   <div class="max-w-[1160px] mx-auto px-4 py-4 flex items-center justify-between">
     <a href="index.php" class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif text-[18px] font-bold">Chợ Gia Dụng</span></a>
     <div class="hidden md:flex items-center gap-3 text-sm"><span class="text-[var(--muted)]">Đã có tài khoản?</span><a href="login.php" class="pill px-4 py-2 bg-white font-medium hover:border-[#d8cabd]">Đăng nhập</a></div>
@@ -80,23 +95,25 @@ body{background:var(--paper);color:var(--ink)}
 </header>
 
 <div class="flex-1 grid lg:grid-cols-[.95fr_1.05fr] max-w-[1160px] mx-auto w-full">
-  <div class="hidden lg:flex flex-col justify-center px-10 py-10">
-    <div class="inline-flex pill px-3 py-1.5 text-xs w-fit"><span class="w-2 h-2 bg-[var(--terracotta)] rounded-full animate-pulse"></span> Thành viên mới — giảm 10% đơn đầu</div>
-    <h1 class="serif text-[40px] leading-[.95] mt-5">Tạo tài khoản,<br><span class="italic font-normal">giữ bếp ấm lâu.</span></h1>
-    <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[44ch]">Một tài khoản để lưu món yêu thích, theo dõi đơn và nhận thư nhà mỗi tháng. Tụi mình chỉ gửi khi có chuyện hay.</p>
+  <div class="auth-visual hidden lg:flex flex-col justify-end px-10 py-10" style="background-image:url('assets/img/teapot.jpg')">
+    <div class="rise">
+      <div class="inline-flex pill px-3.5 py-1.5 text-xs w-fit"><span class="w-2 h-2 bg-[#e9a978] rounded-full animate-pulse"></span> Thành viên mới — giảm 10% đơn đầu</div>
+      <h1 class="serif text-[46px] leading-[.92] mt-5 text-[#f7f2e9]">Tạo tài khoản,<br><span class="italic font-normal text-[#e9a978]">giữ bếp ấm lâu.</span></h1>
+      <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[44ch]">Một tài khoản để lưu món yêu thích, theo dõi đơn và nhận thư nhà mỗi tháng. Tụi mình chỉ gửi khi có chuyện hay.</p>
+    </div>
     <div class="mt-8 space-y-3 text-sm">
       <div class="flex gap-3"><span class="w-8 h-8 rounded-full bg-white border border-[var(--line)] grid place-items-center text-xs shrink-0"><i class="fa-solid fa-gift"></i></span><div><div class="font-medium">Quà chào mừng</div><div class="text-xs text-[var(--muted)]">Mã giảm 10% gửi qua email sau khi đăng ký</div></div></div>
       <div class="flex gap-3"><span class="w-8 h-8 rounded-full bg-white border border-[var(--line)] grid place-items-center text-xs shrink-0"><i class="fa-solid fa-shield-halved"></i></span><div><div class="font-medium">Bảo mật</div><div class="text-xs text-[var(--muted)]">Mật khẩu mã hóa, không lưu thẻ</div></div></div>
       <div class="flex gap-3"><span class="w-8 h-8 rounded-full bg-white border border-[var(--line)] grid place-items-center text-xs shrink-0"><i class="fa-solid fa-leaf"></i></span><div><div class="font-medium">Bền & sửa được</div><div class="text-xs text-[var(--muted)]">Mua ít, dùng lâu — đó là cách tụi mình làm</div></div></div>
     </div>
-    <div class="mt-8 bg-[var(--ink)] text-[#fdf8f1] rounded-2xl p-5">
+    <div class="mt-8 bg-black/35 border border-white/15 backdrop-blur-md text-[#f7f2e9] rounded-2xl p-5">
       <div class="text-sm leading-6">“Mình thích cách shop gói hàng — giấy kraft, dây đay, không một miếng nilon. Mở ra đã thấy thơm mùi gỗ.”</div><div class="text-xs text-white/60 mt-3">— Quỳnh, Đà Nẵng</div>
     </div>
   </div>
 
   <div class="px-4 py-8 lg:py-10 lg:pl-8">
     <div class="card p-6 md:p-8">
-      <h2 class="serif text-[26px] leading-none">Tạo tài khoản</h2><p class="text-sm text-[var(--muted)] mt-2">Chỉ mất một phút — và bạn có thể đặt hàng ngay.</p>
+      <h2 class="serif text-[26px] leading-none">Tạo tài khoản</h2><p class="text-sm text-[var(--muted)] mt-2">Chỉ mất một phút — sau đó tụi mình gửi mã 6 số để xác minh email.</p>
 
       <?php if($error): ?><div class="mt-5 bg-[#fdf0e8] border border-[#f0d0c0] text-[#7a3a20] px-4 py-3 rounded-2xl text-sm"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
       <?php if($success): ?><div class="mt-5 bg-[#eef3ea] border border-[#cde0c7] text-[#2e5937] px-4 py-3 rounded-2xl text-sm"><?php echo htmlspecialchars($success); ?></div><?php endif; ?>
@@ -120,6 +137,7 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
+<script src="assets/app.js"></script>
 <script>
 const pw=document.getElementById('password');
 const bar=document.querySelector('.strength-bar');

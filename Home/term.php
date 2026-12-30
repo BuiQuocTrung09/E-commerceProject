@@ -22,6 +22,7 @@ body{background:var(--paper);color:var(--ink)}
 .pill{border:1px solid var(--line);background:var(--cream);border-radius:999px}
 .card{background:white;border:1px solid var(--line);border-radius:20px}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="antialiased">
 <header class="header sticky top-0 z-40">
@@ -50,13 +51,15 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </header>
 
-<div class="max-w-[980px] mx-auto px-4 pt-6">
-  <div class="bg-[#1c1916] text-[#fdf8f1] rounded-[24px] p-7 md:p-8 flex flex-col md:flex-row gap-6 items-start justify-between">
-    <div><div class="inline-flex pill bg-white/10 border-white/15 text-white/80 px-3 py-1 text-xs tracking-[.14em] uppercase">Cập nhật 2024</div><h1 class="serif text-[30px] md:text-[36px] leading-none mt-3">Điều khoản dịch vụ</h1><p class="text-sm text-white/60 mt-2 max-w-[50ch]">Viết ngắn gọn, dễ hiểu — để bạn yên tâm mua sắm. Có gì thắc mắc, cứ nhắn tụi mình.</p></div>
-    <div class="bg-white text-[#1c1916] rounded-2xl p-4 min-w-[220px]"><div class="text-xs tracking-[.12em] uppercase text-[var(--muted)]">Liên hệ nhanh</div><div class="text-sm font-medium mt-2"><i class="fa-regular fa-envelope mr-2"></i>info@chopgiadung.vn</div><div class="text-sm font-medium"><i class="fa-solid fa-phone mr-2"></i>(028) 3823-8888</div><div class="text-xs text-[var(--muted)] mt-2">T2–T7 · 9h–18h</div></div>
+<section class="page-hero" style="background-image:url('assets/img/shop-hero.jpg')">
+  <div class="max-w-[980px] mx-auto px-5 md:px-4 pt-12 pb-12 md:pt-16 md:pb-16 flex flex-col md:flex-row gap-8 items-end justify-between">
+    <div class="rise"><div class="eyebrow on-image">Cập nhật 2026</div><h1 class="serif text-[42px] md:text-[62px] leading-[.94] mt-4 text-[#f7f2e9]">Điều khoản dịch vụ</h1><p class="text-sm text-white/70 mt-4 max-w-[50ch] leading-6">Viết ngắn gọn, dễ hiểu — để bạn yên tâm mua sắm. Có gì thắc mắc, cứ nhắn tụi mình.</p></div>
+    <div class="bg-white/[.08] border border-white/15 backdrop-blur-md text-[#f7f2e9] rounded-2xl p-5 min-w-[240px]"><div class="eyebrow text-white/55">Liên hệ nhanh</div><div class="text-sm font-medium mt-3"><i class="fa-regular fa-envelope mr-2 opacity-70"></i>info@chopgiadung.vn</div><div class="text-sm font-medium mt-1"><i class="fa-solid fa-phone mr-2 opacity-70"></i>(028) 3823-8888</div><div class="text-xs text-white/55 mt-2">T2–T7 · 9h–18h</div></div>
   </div>
+</section>
 
-  <div class="grid md:grid-cols-[220px_1fr] gap-6 mt-6 items-start">
+<div class="max-w-[980px] mx-auto px-4 pt-8">
+  <div class="grid md:grid-cols-[220px_1fr] gap-6 items-start">
     <div class="hidden md:block card p-4 sticky top-[84px]">
       <div class="text-xs tracking-[.14em] uppercase text-[var(--muted)]">Mục lục</div>
       <ul class="mt-3 space-y-1.5 text-sm">
@@ -82,8 +85,9 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
-<footer class="mt-8 border-t border-[var(--line)] bg-[#fdf8f1]">
-  <div class="max-w-[980px] mx-auto px-4 py-8 text-center text-xs text-[var(--muted)]">© 2024 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy · <a href="index.php" class="underline">Trang chủ</a> · <a href="shop.php" class="underline">Chợ</a></div>
+<footer class="site-footer">
+  <div class="max-w-[980px] mx-auto px-4 py-10 text-center text-xs text-[var(--muted)]">© 2026 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy · <a href="index.php" class="underline">Trang chủ</a> · <a href="shop.php" class="underline">Bộ sưu tập</a></div>
 </footer>
+<script src="assets/app.js"></script>
 </body>
 </html>
