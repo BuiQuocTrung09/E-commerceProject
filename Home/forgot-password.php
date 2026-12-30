@@ -153,9 +153,10 @@ body{background:var(--paper);color:var(--ink)}
 .pill{border:1px solid var(--line);background:var(--cream);border-radius:999px}
 .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased">
-<header class="border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
+<body class="auth-page min-h-screen flex flex-col antialiased">
+<header class="header border-b border-[var(--line)] bg-[rgba(253,248,241,.92)] backdrop-blur sticky top-0 z-40">
   <div class="max-w-[1160px] mx-auto px-4 py-4 flex items-center justify-between">
     <a href="index.php" class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif text-[18px] font-bold">Chợ Gia Dụng</span></a>
     <a href="login.php" class="text-sm hover:underline underline-offset-4">← Về đăng nhập</a>
@@ -163,14 +164,16 @@ body{background:var(--paper);color:var(--ink)}
 </header>
 
 <div class="flex-1 grid lg:grid-cols-[1.05fr_.95fr] max-w-[1160px] mx-auto w-full">
-  <div class="hidden lg:flex flex-col justify-center px-10 py-12">
-    <div class="inline-flex items-center gap-2 pill px-3 py-1.5 text-xs w-fit"><i class="fa-solid fa-shield-halved text-[10px]"></i> Xác thực 2 bước qua email</div>
-    <h1 class="serif text-[40px] leading-[.95] mt-5">Quên mật khẩu là chuyện<br><span class="italic font-normal">nhỏ.</span></h1>
-    <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[42ch]">Nhập email, tụi mình gửi mã 6 số. Mã sống 10 phút, sai 5 lần là tự khóa — an toàn kể cả khi ai đó đoán hộp thư của bạn.</p>
+  <div class="auth-visual hidden lg:flex flex-col justify-end px-10 py-12" style="background-image:url('assets/img/auth-hero.jpg')">
+    <div class="rise">
+      <div class="inline-flex items-center gap-2 pill px-3.5 py-1.5 text-xs w-fit"><i class="fa-solid fa-shield-halved text-[10px]"></i> Xác thực 2 bước qua email</div>
+      <h1 class="serif text-[46px] leading-[.92] mt-5 text-[#f7f2e9]">Quên mật khẩu<br>là chuyện <span class="italic font-normal text-[#e9a978]">nhỏ.</span></h1>
+      <p class="text-sm text-[var(--muted)] leading-6 mt-4 max-w-[42ch]">Nhập email, tụi mình gửi mã 6 số. Mã sống 10 phút, sai 5 lần là tự khóa — an toàn kể cả khi ai đó đoán hộp thư của bạn.</p>
+    </div>
     <div class="mt-8 grid gap-3">
       <div class="card p-4 flex gap-3 items-center"><span class="w-10 h-10 rounded-full bg-[var(--paper2)] border border-[var(--line)] grid place-items-center serif font-bold">1</span><div><div class="text-sm font-medium">Nhập email đã đăng ký</div><div class="text-xs text-[var(--muted)]">Mã OTP gửi tới đúng email đó</div></div></div>
       <div class="card p-4 flex gap-3 items-center"><span class="w-10 h-10 rounded-full bg-[var(--paper2)] border border-[var(--line)] grid place-items-center serif font-bold">2</span><div><div class="text-sm font-medium">Nhập mã + mật khẩu mới</div><div class="text-xs text-[var(--muted)]">8+ ký tự, có chữ hoa và số</div></div></div>
-      <div class="bg-[var(--ink)] text-[#fdf8f1] rounded-2xl p-5 mt-2">
+      <div class="bg-black/35 border border-white/15 backdrop-blur-md text-[#f7f2e9] rounded-2xl p-5 mt-2">
         <div class="text-sm font-medium">“Nhận mã trong khoảng 1 phút. Không thấy thì lục lại mục Spam hoặc Quảng cáo nhé.”</div>
         <div class="text-xs text-white/60 mt-2">— Đội Chợ Gia Dụng</div>
       </div>
@@ -225,5 +228,6 @@ body{background:var(--paper);color:var(--ink)}
     <div class="text-center text-xs text-[var(--muted)] mt-4">© 2024 Chợ Gia Dụng · Gốm — Gang — Gỗ</div>
   </div>
 </div>
+<script src="assets/app.js"></script>
 </body>
 </html>

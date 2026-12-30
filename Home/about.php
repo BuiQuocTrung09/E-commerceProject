@@ -26,13 +26,15 @@ body{background:var(--paper);color:var(--ink)}
 .btn-terra:hover{background:#a84522}
 .card{background:white;border:1px solid var(--line);border-radius:22px}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="preload" as="image" href="assets/img/about-hero.jpg" fetchpriority="high">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] text-center">Xưởng mở cửa T2–T7 · 9h–18h · Bát Tràng, Gia Lâm, Hà Nội</div></div>
 <header class="header sticky top-0 z-40">
   <div class="max-w-[1280px] mx-auto px-4 py-4 flex items-center gap-6">
     <a href="index.php" class="flex items-center gap-3 shrink-0"><span class="w-10 h-10 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif text-[20px] font-bold">Chợ Gia Dụng</span></a>
-    <nav class="hidden md:flex items-center gap-6 text-sm ml-6"><a href="index.php" class="hover:text-black/60">Trang chủ</a><a href="shop.php" class="hover:text-black/60">Chợ</a><a href="about.php" class="font-semibold underline underline-offset-8">Câu chuyện</a><a href="term.php" class="hover:text-black/60">Điều khoản</a></nav>
+    <nav class="hidden lg:flex items-center gap-6 text-sm ml-6"><a href="index.php" class="hover:text-black/60">Trang chủ</a><a href="shop.php" class="hover:text-black/60">Chợ</a><a href="about.php" class="font-semibold underline underline-offset-8">Câu chuyện</a><a href="term.php" class="hover:text-black/60">Điều khoản</a></nav>
     <div class="ml-auto flex items-center gap-2">
     <div class="relative group">
       <button class="hidden md:inline-flex items-center gap-2 pill h-10 px-4 text-sm">
@@ -51,36 +53,43 @@ body{background:var(--paper);color:var(--ink)}
       </div>
     </div>
       <a href="cart.php" class="pill h-10 px-4 flex items-center gap-2 text-sm font-medium"><i class="fa-solid fa-bag-shopping"></i>Giỏ<span class="bg-[var(--terracotta)] text-white text-xs min-w-[20px] h-5 grid place-items-center rounded-full px-1.5"><?php echo $cartCount; ?></span></a>
-      <a href="shop.php" class="hidden md:inline-flex btn-terra px-5 h-10 items-center text-sm font-semibold">Dạo chợ</a>
+      <a href="shop.php" class="hidden lg:inline-flex btn-terra px-5 h-10 items-center text-sm font-semibold">Dạo chợ</a>
     </div>
   </div>
 </header>
 
-<section class="max-w-[1280px] mx-auto px-4 pt-6">
-  <div class="grid lg:grid-cols-[1.15fr_.85fr] gap-6">
-    <div class="bg-[#1c1916] text-[#fdf8f1] rounded-[28px] p-8 md:p-10 relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-72 h-72 bg-[var(--terracotta)] opacity-15 blur-[50px] rounded-full"></div>
-      <div class="relative">
-        <div class="inline-flex pill bg-white/5 border-white/15 text-white/80 px-3 py-1 text-xs tracking-[.14em] uppercase">Từ 2014 — Bát Tràng</div>
-        <h1 class="serif text-[36px] md:text-[46px] leading-[.95] mt-4">Chúng mình bắt đầu<br>từ một chiếc <span class="script italic font-normal text-[#f0a66a] text-[40px] md:text-[50px]">bát mẻ.</span></h1>
-        <p class="text-sm leading-6 text-white/65 mt-4 max-w-[52ch]">Năm 2014, tụi mình đặt một lô bát gốm cho quán cà phê nhỏ. Lô đầu mẻ gần nửa. Người thợ bảo: “Gốm nung củi là vậy — lệch một ly là bỏ.” Từ đó tụi mình học cách chọn đồ: ít hơn, kỹ hơn, và chỉ bán thứ mình dám dùng ở nhà mình.</p>
-        <div class="flex gap-3 mt-6">
-          <a href="shop.php" class="btn-terra px-6 py-3 text-sm font-semibold">Xem đồ đang bán</a>
-          <a href="#lienhe" class="border border-white/20 text-white rounded-full px-6 py-3 text-sm hover:bg-white hover:text-[#1c1916] transition">Liên hệ xưởng</a>
+<section class="bg-hero" style="background-image:url('assets/img/about-hero.jpg')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-20 pb-14 md:pt-28 md:pb-20 min-h-[74vh] flex flex-col justify-end">
+    <div class="grid lg:grid-cols-[1.15fr_.85fr] gap-10 items-end">
+      <div class="rise">
+        <div class="inline-flex items-center gap-2 border border-white/20 rounded-full px-4 py-2 eyebrow on-image backdrop-blur-sm bg-black/10"><span class="w-1.5 h-1.5 bg-[#e9a978] rounded-full"></span> Từ 2014 — Bát Tràng</div>
+        <h1 class="serif text-[42px] md:text-[72px] leading-[.92] mt-6 text-[#f7f2e9]">Chúng mình bắt đầu<br>từ một chiếc <span class="script italic font-normal text-[#e9a978] text-[48px] md:text-[80px]">bát mẻ.</span></h1>
+        <p class="text-[15px] leading-7 text-white/70 mt-5 max-w-[54ch]">Năm 2014, tụi mình đặt một lô bát gốm cho quán cà phê nhỏ. Lô đầu mẻ gần nửa. Người thợ bảo: “Gốm nung củi là vậy — lệch một ly là bỏ.” Từ đó tụi mình học cách chọn đồ: ít hơn, kỹ hơn, và chỉ bán thứ mình dám dùng ở nhà mình.</p>
+        <div class="flex flex-wrap gap-3 mt-8">
+          <a href="shop.php" class="btn-terra px-8 py-4 text-sm font-semibold inline-flex items-center gap-2">Xem bộ sưu tập <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          <a href="#lienhe" class="border border-white/30 text-[#f7f2e9] rounded-full px-7 py-4 text-sm hover:bg-[#f7f2e9] hover:text-[#12100d] transition">Liên hệ xưởng</a>
         </div>
       </div>
-      <div class="relative mt-8 grid grid-cols-3 gap-3 text-center">
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-4"><div class="serif text-2xl font-bold">5.000+</div><div class="text-xs text-white/60">khách giữ lại</div></div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-4"><div class="serif text-2xl font-bold">12</div><div class="text-xs text-white/60">xưởng nhỏ</div></div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-4"><div class="serif text-2xl font-bold">30</div><div class="text-xs text-white/60">ngày đổi trả</div></div>
+      <div class="grid grid-cols-3 gap-3 text-center rise rise-2">
+        <div class="bg-white/[.07] border border-white/15 backdrop-blur-sm rounded-2xl p-5"><div class="serif text-[30px] font-bold text-[#f7f2e9]">5.000+</div><div class="text-[11px] text-white/60 mt-1">khách giữ lại</div></div>
+        <div class="bg-white/[.07] border border-white/15 backdrop-blur-sm rounded-2xl p-5"><div class="serif text-[30px] font-bold text-[#f7f2e9]">12</div><div class="text-[11px] text-white/60 mt-1">xưởng nhỏ</div></div>
+        <div class="bg-white/[.07] border border-white/15 backdrop-blur-sm rounded-2xl p-5"><div class="serif text-[30px] font-bold text-[#f7f2e9]">30</div><div class="text-[11px] text-white/60 mt-1">ngày đổi trả</div></div>
       </div>
     </div>
-    <div class="card p-3">
-      <div class="bg-[var(--paper2)] border border-dashed border-[var(--line)] rounded-[18px] h-[320px] md:h-[420px] grid place-items-center text-center p-6">
-        <div><div class="text-4xl">🏺</div><div class="serif text-lg mt-3">Lò nung củi — 1.280°C</div><div class="text-xs text-[var(--muted)] mt-2 leading-5">Ảnh chụp tại xưởng, Bát Tràng<br>14 tiếng nung · 2 ngày nguội</div><div class="pill inline-flex px-3 py-1 text-xs mt-4 bg-white">Mẻ gốm tháng 8.2024 — đã bán hết</div></div>
-      </div>
-      <div class="p-4 flex items-center justify-between text-sm"><span class="font-medium">Ghé xưởng xem nung</span><span class="text-xs text-[var(--muted)]">Đặt lịch trước qua email</span></div>
-    </div>
+  </div>
+</section>
+
+<section class="max-w-[1280px] mx-auto px-4 mt-8 grid md:grid-cols-[1.1fr_.9fr] gap-5 items-stretch">
+  <div class="tile min-h-[300px] md:min-h-[420px] p-7 md:p-9" style="background-image:url('assets/img/story.jpg')">
+    <div class="eyebrow on-image">Tại xưởng — Bát Tràng</div>
+    <div class="serif text-[28px] md:text-[40px] leading-[1] mt-2">Lò nung củi<br>1.280°C.</div>
+    <p class="text-sm text-white/70 mt-3 max-w-[36ch]">14 tiếng nung · 2 ngày nguội · mẻ gốm tháng 8.2026 đã bán hết. Ghé xưởng xem nung, tụi mình dẫn đi.</p>
+    <span class="text-[11px] font-semibold tracking-[.16em] uppercase mt-5 inline-flex items-center gap-2">Đặt lịch qua email <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+  </div>
+  <div class="tile min-h-[300px] md:min-h-[420px] p-7 md:p-9" style="background-image:url('assets/img/packing.jpg')">
+    <div class="eyebrow on-image">Gói có tâm</div>
+    <div class="serif text-[28px] md:text-[40px] leading-[1] mt-2">Giấy kraft,<br>rơm & dây đay.</div>
+    <p class="text-sm text-white/70 mt-3 max-w-[36ch]">Không nilon — mở ra thơm mùi gỗ và rơm. Kèm thiệp viết tay cho từng đơn.</p>
   </div>
 </section>
 
@@ -105,13 +114,20 @@ body{background:var(--paper);color:var(--ink)}
 </section>
 
 <section id="lienhe" class="max-w-[1280px] mx-auto px-4 mt-8">
-  <div class="bg-white border border-[var(--line)] rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center justify-between">
-    <div><div class="serif text-[22px]">Muốn ghé xưởng hay cần tư vấn?</div><div class="text-sm text-[var(--muted)] mt-2">Nhắn tụi mình — trả lời trong ngày. Hoặc ghé Bát Tràng, tụi mình dẫn đi xem lò.</div><div class="mt-4 flex flex-wrap gap-3 text-sm"><span class="pill px-4 py-2"><i class="fa-regular fa-envelope mr-2"></i>info@chopgiadung.vn</span><span class="pill px-4 py-2"><i class="fa-solid fa-phone mr-2"></i>(028) 3823-8888</span></div></div>
-    <div class="flex gap-3 shrink-0"><a href="shop.php" class="btn-terra px-6 py-3 text-sm font-semibold">Dạo chợ</a><a href="term.php" class="pill px-6 py-3 text-sm font-medium bg-white">Điều khoản</a></div>
+  <div class="bg-hero rounded-[26px]" style="background-image:url('assets/img/cta.jpg')">
+    <div class="p-7 md:p-12 flex flex-col md:flex-row gap-8 items-center justify-between">
+      <div>
+        <div class="eyebrow text-[#e9a978]">Ghé xưởng</div>
+        <div class="serif text-[30px] md:text-[40px] leading-none mt-3 text-[#f7f2e9]">Muốn ghé xưởng hay cần tư vấn?</div>
+        <div class="text-sm text-[var(--muted)] mt-3 max-w-[52ch]">Nhắn tụi mình — trả lời trong ngày. Hoặc ghé Bát Tràng, tụi mình dẫn đi xem lò.</div>
+        <div class="mt-5 flex flex-wrap gap-3 text-sm"><span class="pill px-4 py-2"><i class="fa-regular fa-envelope mr-2"></i>info@chopgiadung.vn</span><span class="pill px-4 py-2"><i class="fa-solid fa-phone mr-2"></i>(028) 3823-8888</span></div>
+      </div>
+      <div class="flex gap-3 shrink-0"><a href="shop.php" class="btn-terra px-7 py-3.5 text-sm font-semibold">Dạo chợ</a><a href="term.php" class="pill px-6 py-3.5 text-sm font-medium">Điều khoản</a></div>
+    </div>
   </div>
 </section>
 
-<footer class="mt-8 border-t border-[var(--line)] bg-[#fdf8f1]">
+<footer class="site-footer">
   <div class="max-w-[1280px] mx-auto px-4 py-10">
     <div class="grid md:grid-cols-[1.4fr_.8fr_.8fr_1fr] gap-8 text-sm">
       <div><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center text-xs font-bold">cg</span><span class="serif font-bold text-lg">Chợ Gia Dụng</span></div><p class="text-[var(--muted)] leading-6 mt-3">Đồ bếp thủ công, bền và có thể sửa. Gói giấy kraft, giao bằng xe nhỏ.</p></div>
@@ -122,5 +138,6 @@ body{background:var(--paper);color:var(--ink)}
     <div class="text-center text-xs text-[var(--muted)] mt-8 pt-6 border-t border-[var(--line)]">© 2024 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>
   </div>
 </footer>
+<script src="assets/app.js"></script>
 </body>
 </html>

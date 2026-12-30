@@ -88,6 +88,8 @@ body{background:var(--paper);color:var(--ink)}
 .sidebar{transition:transform .28s ease}
 @media(max-width:768px){.sidebar{position:fixed;left:0;top:0;width:300px;height:100vh;background:var(--paper);z-index:30;transform:translateX(-100%);overflow-y:auto;border-right:1px solid var(--line)} .sidebar.open{transform:translateX(0)} .overlay{position:fixed;inset:0;background:rgba(28,25,22,.35);backdrop-filter:blur(2px);display:none;z-index:25} .overlay.show{display:block}}
 </style>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="preload" as="image" href="assets/img/shop-hero.jpg" fetchpriority="high">
 </head>
 <body class="antialiased">
 <div class="topbar text-[11px] tracking-[.14em] uppercase"><div class="max-w-[1280px] mx-auto px-4 py-[10px] flex items-center justify-between"><span class="hidden md:inline">Tuyển chọn thủ công — Giao toàn quốc</span><span>Miễn phí vận chuyển đơn từ 500.000đ</span><a href="about.php" class="hidden md:inline hover:text-white/70">Câu chuyện xưởng →</a></div></div>
@@ -101,7 +103,7 @@ body{background:var(--paper);color:var(--ink)}
         <a href="shop.php" class="font-semibold underline underline-offset-8">Chợ</a>
         <a href="about.php" class="hover:text-black/60">Câu chuyện</a>
       </nav>
-      <div class="hidden md:flex items-center flex-1 max-w-[360px] ml-auto">
+      <div class="hidden lg:flex items-center flex-1 max-w-[360px] ml-auto">
         <div class="pill flex items-center w-full px-1 h-[42px] gap-1">
           <i class="fa-solid fa-magnifying-glass text-[#9a8e81] ml-3 text-sm"></i>
           <input id="headerSearchInput" value="<?php echo htmlspecialchars($search); ?>" placeholder="Tìm nồi gang, bát gốm..." class="flex-1 bg-transparent outline-none text-[13px] px-2">
@@ -138,25 +140,26 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </header>
 
-<div class="max-w-[1280px] mx-auto px-4 py-4 text-[13px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
-  <a href="index.php" class="hover:text-[var(--ink)]">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-[var(--ink)]">Chợ</a><?php if($catName): ?><span class="opacity-40">/</span><span class="text-[var(--ink)] font-medium"><?php echo htmlspecialchars($catName); ?></span><?php endif; ?><?php if($search): ?><span class="opacity-40">/</span><span>“<?php echo htmlspecialchars($search); ?>”</span><?php endif; ?>
-</div>
-
-<section class="max-w-[1280px] mx-auto px-4">
-  <div class="bg-white border border-[var(--line)] rounded-[24px] p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-    <div>
-      <div class="text-[11px] tracking-[.16em] uppercase text-[var(--muted)]">Chợ — đồ dùng được lâu</div>
-      <h1 class="serif text-[30px] md:text-[40px] leading-none mt-2"><?php echo $catName ? htmlspecialchars($catName) : 'Tất cả sản phẩm'; ?></h1>
-      <p class="text-sm text-[var(--muted)] mt-3 max-w-[60ch]">Chọn ít nhưng chọn kỹ. Mỗi món đều có thể sửa, thay phụ kiện và dùng qua nhiều năm — càng dùng càng lên nước.</p>
-      <?php if($search||$cat||$priceMin!==null||$priceMax!==null||$ratingFilter): ?><div class="flex flex-wrap gap-2 mt-4"><?php if($search): ?><span class="pill px-3 py-1 text-xs">Từ khóa: “<?php echo htmlspecialchars($search); ?>”</span><?php endif; ?><?php if($cat): ?><span class="pill px-3 py-1 text-xs"><?php echo htmlspecialchars($catName); ?></span><?php endif; ?><?php if($ratingFilter): ?><span class="pill px-3 py-1 text-xs">≥ <?php echo $ratingFilter; ?> sao</span><?php endif; ?><a href="shop.php" class="text-xs underline underline-offset-4">Xóa bộ lọc</a></div><?php endif; ?>
+<section class="page-hero" style="background-image:url('assets/img/shop-hero.jpg')">
+  <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-10 pb-14 md:pt-14 md:pb-20">
+    <div class="text-[12px] text-white/60 flex items-center gap-2 flex-wrap">
+      <a href="index.php" class="hover:text-white">Trang chủ</a><span class="opacity-40">/</span><a href="shop.php" class="hover:text-white">Bộ sưu tập</a><?php if($catName): ?><span class="opacity-40">/</span><span class="text-white"><?php echo htmlspecialchars($catName); ?></span><?php endif; ?><?php if($search): ?><span class="opacity-40">/</span><span>“<?php echo htmlspecialchars($search); ?>”</span><?php endif; ?>
     </div>
-    <div class="hidden md:block text-right"><div class="inline-flex items-center gap-2 pill px-4 py-2 text-sm"><span class="w-2 h-2 bg-[#2e7d32] rounded-full"></span> <?php echo $total; ?> món đang có sẵn</div><div class="text-xs text-[var(--muted)] mt-2">Gói giấy kraft · Giao 1–3 ngày</div></div>
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mt-8 md:mt-16">
+      <div class="rise">
+        <div class="eyebrow on-image">Bộ sưu tập — đồ dùng được lâu</div>
+        <h1 class="serif text-[44px] md:text-[72px] leading-[.92] mt-4 text-[#f7f2e9]"><?php echo $catName ? htmlspecialchars($catName) : 'Tất cả sản phẩm'; ?></h1>
+        <p class="text-sm md:text-[15px] text-white/70 mt-4 max-w-[60ch] leading-6">Chọn ít nhưng chọn kỹ. Mỗi món đều có thể sửa, thay phụ kiện và dùng qua nhiều năm — càng dùng càng lên nước.</p>
+        <?php if($search||$cat||$priceMin!==null||$priceMax!==null||$ratingFilter): ?><div class="flex flex-wrap gap-2 mt-5"><?php if($search): ?><span class="pill px-3 py-1 text-xs">Từ khóa: “<?php echo htmlspecialchars($search); ?>”</span><?php endif; ?><?php if($cat): ?><span class="pill px-3 py-1 text-xs"><?php echo htmlspecialchars($catName); ?></span><?php endif; ?><?php if($ratingFilter): ?><span class="pill px-3 py-1 text-xs">≥ <?php echo $ratingFilter; ?> sao</span><?php endif; ?><a href="shop.php" class="text-xs underline underline-offset-4 text-white/80">Xóa bộ lọc</a></div><?php endif; ?>
+      </div>
+      <div class="hidden md:block text-right shrink-0"><div class="inline-flex items-center gap-2 pill px-4 py-2 text-sm"><span class="w-2 h-2 bg-[#7ec28a] rounded-full"></span> <?php echo $total; ?> món đang có sẵn</div><div class="text-xs text-white/55 mt-2 tracking-[.12em] uppercase">Gói giấy kraft · Giao 1–3 ngày</div></div>
+    </div>
   </div>
 </section>
 
 <?php if($added): ?><div class="max-w-[1280px] mx-auto px-4 mt-4"><div class="bg-[#f1eadf] border border-[var(--line)] rounded-2xl px-4 py-3 flex items-center justify-between text-sm"><span>Đã thêm vào giỏ — cảm ơn bạn.</span><a href="cart.php" class="font-semibold underline">Mở giỏ →</a></div></div><?php endif; ?>
 
-<section class="max-w-[1280px] mx-auto px-4 mt-4 flex items-center gap-2 md:gap-3 sticky top-[74px] z-30 bg-[rgba(253,248,241,.92)] backdrop-blur rounded-2xl border border-[var(--line)] px-3 py-3 overflow-x-auto">
+<section class="max-w-[1280px] mx-auto px-4 mt-6 flex items-center gap-2 md:gap-3 sticky top-[74px] z-30 bg-[rgba(246,241,232,.9)] backdrop-blur-xl rounded-2xl border border-[var(--line)] px-3 py-3 overflow-x-auto">
   <button id="filterToggle" class="md:hidden pill px-4 py-2 text-sm font-medium shrink-0"><i class="fa-solid fa-sliders mr-2"></i>Lọc</button>
   <div class="text-xs tracking-[.12em] uppercase text-[var(--muted)] hidden md:block shrink-0">Sắp xếp</div>
   <div class="flex items-center gap-2 shrink-0">
@@ -165,7 +168,7 @@ body{background:var(--paper);color:var(--ink)}
     <a href="<?php echo buildUrl(['sort'=>'price-high','page'=>1]); ?>" class="pill px-4 py-2 text-[13px] <?php echo $sort==='price-high'?'sort-active':''; ?>">Giá cao → thấp</a>
     <a href="<?php echo buildUrl(['sort'=>'popular','page'=>1]); ?>" class="pill px-4 py-2 text-[13px] <?php echo $sort==='popular'?'sort-active':''; ?>">Yêu thích</a>
   </div>
-  <form method="get" class="ml-auto hidden md:flex items-center gap-2 shrink-0">
+  <form method="get" class="ml-auto hidden lg:flex items-center gap-2 shrink-0">
     <?php if($cat) echo '<input type="hidden" name="cat" value="'.htmlspecialchars($cat).'">'; ?>
     <?php if($ratingFilter) echo '<input type="hidden" name="rating" value="'.$ratingFilter.'">'; ?>
     <?php if(isset($_GET['sort'])) echo '<input type="hidden" name="sort" value="'.htmlspecialchars($sort).'">'; ?>
@@ -243,7 +246,7 @@ body{background:var(--paper);color:var(--ink)}
       <div class="product-card flex flex-col">
         <a href="product-details.php?id=<?php echo $p['id']; ?>" class="img-wrap h-[170px] grid place-items-center relative block overflow-hidden">
           <?php if($discount>0): ?><span class="badge-sale">-<?php echo $discount; ?>%</span><?php endif; ?>
-          <?php if(!empty($p['image'])): ?><img src="<?php echo htmlspecialchars($p['image']); ?>" class="w-full h-full object-cover"><?php else: ?><span class="text-3xl">🍶</span><?php endif; ?>
+          <img src="<?php echo htmlspecialchars(!empty($p['image']) ? $p['image'] : 'assets/img/product-placeholder.jpg'); ?>" alt="<?php echo htmlspecialchars($p['name']); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover">
           <span class="absolute bottom-3 left-3 bg-white/90 backdrop-blur border border-[var(--line)] text-[11px] px-2.5 py-1 rounded-full"><?php echo htmlspecialchars($p['cat_name']??'Thủ công'); ?></span>
         </a>
         <div class="p-4 flex flex-col flex-1">
@@ -269,10 +272,16 @@ body{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 
+<footer class="site-footer">
+  <div class="max-w-[1280px] mx-auto px-4 py-10 flex flex-col md:flex-row gap-4 items-center justify-between text-xs text-[var(--muted)]">
+    <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-[#1c1916] text-[#fdf8f1] grid place-items-center font-bold">cg</span><span class="serif font-bold text-base">Chợ Gia Dụng</span></div>
+    <div class="flex gap-5"><a href="index.php">Trang chủ</a><a href="about.php">Câu chuyện</a><a href="term.php">Điều khoản</a></div>
+    <div>© 2026 Chợ Gia Dụng · Gốm — Gang — Gỗ — Giấy</div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
 <script>
-const hamburger=document.getElementById('hamburger');
-const mobileMenu=document.getElementById('mobileMenu');
-if(hamburger) hamburger.addEventListener('click',()=>mobileMenu.classList.toggle('active'));
 const filterToggle=document.getElementById('filterToggle');
 const sidebar=document.getElementById('sidebar');
 const closeSidebar=document.getElementById('closeSidebar');
@@ -286,7 +295,6 @@ const hInput=document.getElementById('headerSearchInput');
 const hBtn=document.getElementById('headerSearchBtn');
 function doHSearch(){ const v=(hInput.value||'').trim(); if(v){ const url=new URL(location.href); url.searchParams.set('search',v); url.searchParams.set('page','1'); location.href=url.toString(); } }
 if(hBtn) hBtn.addEventListener('click',doHSearch);
-if(hInput) hInput.addEventListener('keypress',e=>{ if(e.key==='Enter'){ e.preventDefault(); doHSearch(); }});
 setTimeout(()=>{ const t=document.querySelector('.bg-\\[\\#f1eadf\\]'); if(t) t.style.display='none'; },2600);
 </script>
 </body>
